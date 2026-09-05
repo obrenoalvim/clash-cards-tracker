@@ -1,69 +1,71 @@
+English | [Português](README.pt.md)
+
 # Clash Cards Tracker
 
 [![CI](https://github.com/obrenoalvim/clash-cards-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/obrenoalvim/clash-cards-tracker/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **Live:** [clash-cards-tracker.vercel.app](https://clash-cards-tracker.vercel.app/)
 
-Aplicação web em React + TypeScript para acompanhar sua coleção de cartas do evento **Clash of Cards** (Clashiversary, Clash of Clans, agosto/2026). Busque, filtre e marque as cartas que você já tem — tudo salvo localmente no navegador, sem backend.
+A React + TypeScript web app for tracking your card collection from the **Clash of Cards** event (Clashiversary, Clash of Clans, August 2026). Search, filter, and mark the cards you already have — everything saved locally in your browser, no backend.
 
-## Visão Geral
-- Grade com as 60 cartas oficiais do evento (Elixir, Elixir Negro, Base do Construtor e Super Tropas), com ícones reais resolvidos via API do Fandom Wiki.
-- Alternância de idioma (EN/PT) no header — nomes de tropas ficam em inglês (como no jogo), o resto da interface traduz.
-- Clique em qualquer parte de uma carta para marcá-la como coletada; use +/- para registrar duplicatas.
-- Progresso geral, progresso por categoria e marcos de recompensa (10/20/30/40/50/60 cartas), espelhando os números oficiais do evento.
-- Compartilhe sua coleção via link (estado codificado na URL, sem servidor).
+## Overview
+- A grid with the event's 60 official cards (Elixir, Dark Elixir, Builder Base and Super Troops), with real icons resolved via the Fandom Wiki API.
+- Language toggle (EN/PT) in the header — troop names stay in English (as in the game), the rest of the interface translates.
+- Click anywhere on a card to mark it as collected; use +/- to record duplicates.
+- Overall progress, per-category progress, and reward milestones (10/20/30/40/50/60 cards), mirroring the event's official numbers.
+- Share your collection via link (state encoded in the URL, no server).
 
-## Funcionalidades
-- Busca por nome e filtros por status (todas / coletadas / faltando) e categoria.
-- Persistência local via `localStorage` — sua coleção continua salva ao fechar o navegador.
-- Link de compartilhamento somente-leitura (`#c=...`) para mostrar sua coleção a outra pessoa.
-- Reset de coleção com confirmação.
+## Features
+- Search by name and filters by status (all / collected / missing) and category.
+- Local persistence via `localStorage` — your collection stays saved when you close the browser.
+- Read-only share link (`#c=...`) to show your collection to someone else.
+- Collection reset with confirmation.
 
-## Tecnologias
+## Tech stack
 - React 18 + TypeScript
 - Vite 5
 - Tailwind CSS 3
-- lucide-react (ícones)
-- Dados de cartas resolvidos via [MediaWiki API](https://clashofclans.fandom.com) (`scripts/fetch-card-images.mjs`)
+- lucide-react (icons)
+- Card data resolved via the [MediaWiki API](https://clashofclans.fandom.com) (`scripts/fetch-card-images.mjs`)
 
-## Requisitos
-- Node.js 18+ (recomendado para Vite 5)
+## Requirements
+- Node.js 18+ (recommended for Vite 5)
 - npm
 
-## Instalação e Execução
+## Install & run
 ```bash
-# Instalar dependências
+# Install dependencies
 npm install
 
-# Ambiente de desenvolvimento
+# Dev server
 npm run dev
-# Abra http://localhost:5173
+# Open http://localhost:5173
 
-# Build de produção
+# Production build
 npm run build
 
-# Pré-visualização do build
+# Preview the build
 npm run preview
 
-# Lint, checagem de tipos e testes
+# Lint, type check and tests
 npm run lint
 npm run typecheck
 npm run test
 ```
 
-## Estrutura do Projeto
+## Project structure
 ```
 .
 ├─ index.html
 ├─ package.json
 ├─ scripts/
-│  └─ fetch-card-images.mjs   # Resolve ícones reais de cada carta via API do Fandom
+│  └─ fetch-card-images.mjs   # Resolves real card icons via the Fandom API
 ├─ src/
-│  ├─ App.tsx                 # UI: header, filtros, grade de cartas, progresso
-│  ├─ main.tsx                # Bootstrap da aplicação
-│  ├─ index.css                # Tailwind + estilos globais
+│  ├─ App.tsx                 # UI: header, filters, card grid, progress
+│  ├─ main.tsx                # App bootstrap
+│  ├─ index.css                # Tailwind + global styles
 │  ├─ data/
-│  │  └─ cards.ts             # As 60 cartas, metadados de categoria/raridade e recompensas
+│  │  └─ cards.ts             # The 60 cards, category/rarity metadata and rewards
 │  └─ vite-env.d.ts
 ├─ tailwind.config.js
 ├─ postcss.config.js
@@ -71,16 +73,16 @@ npm run test
 └─ eslint.config.js
 ```
 
-## Scripts Disponíveis
-- `dev`: inicia o servidor de desenvolvimento (Vite)
-- `build`: gera o bundle de produção
-- `preview`: sobe um servidor para pré-visualizar o build
-- `lint`: executa o ESLint
-- `typecheck`: roda o `tsc --noEmit`
-- `test`: roda os testes (Vitest) — hoje cobre a integridade do roster de 60 cartas
+## Available scripts
+- `dev`: starts the Vite dev server
+- `build`: generates the production bundle
+- `preview`: serves the production build locally
+- `lint`: runs ESLint
+- `typecheck`: runs `tsc --noEmit`
+- `test`: runs the tests (Vitest) — currently covers the integrity of the 60-card roster
 
-## Aviso
-Projeto feito por fã, sem afiliação com a Supercell. Clash of Clans é marca registrada da Supercell. Ícones das cartas vêm do [Clash of Clans Wiki](https://clashofclans.fandom.com/wiki/Clash_of_Cards) (Fandom).
+## Notice
+Fan-made project, not affiliated with Supercell. Clash of Clans is a registered trademark of Supercell. Card icons come from the [Clash of Clans Wiki](https://clashofclans.fandom.com/wiki/Clash_of_Cards) (Fandom).
 
-## Licença
+## License
 [MIT](LICENSE)
