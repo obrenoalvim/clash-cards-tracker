@@ -10,6 +10,8 @@ import {
   type CardCategory,
 } from "@/data/cards";
 import { LANGS, STRINGS, type Lang } from "@/i18n";
+import { restoreAccount, restoreCardCount } from "@/undo";
+import { buildMainPlan, computeTradeSuggestions, type Account } from "@/trades";
 import {
   Search,
   Check,
@@ -45,18 +47,6 @@ type Collection = Record<string, number>;
 type FilterMode = "all" | "collected" | "missing";
 type CategoryFilter = "all" | CardCategory;
 
-interface Account {
-  id: string;
-  name: string;
-  collection: Collection;
-}
-
-interface PairSuggestion {
-  a: Account;
-  b: Account;
-  freeSwaps: { give: Card; take: Card }[];
-}
-
 // Trader Shop only trades duplicates of the *same* card and never your last copy of that card.
 function computeTraderPacks(
   collection: Collection,
@@ -74,7 +64,8 @@ function computeTraderPacks(
 
 type UndoAction =
   | { type: "reset"; accountId: string; collection: Collection }
-  | { type: "deleteAccount"; account: Account; index: number }
+  | { type: "card"; accountId: string; cardId: string; count: number }
+  | { type: "deleteAccount"; account: Account; index: number; wasActive: boolean; wasMain: boolean }
   | { type: "import"; accounts: Account[]; activeAccountId: string };
 
 function isValidAccountsShape(value: unknown): value is Account[] {
@@ -230,13 +221,28 @@ export default function App() {
 
   useEffect(() => {
     if (isSharedView) return;
-    if (mainAccountId && !accounts.some((a) => a.id === mainAccountId)) {
-      setMainAccountId(null);
-      return;
-    }
+    if (mainAccountId && !accounts.some((a) => a.id === mainAccountId)) setMainAccountId(null);
+  }, [accounts, mainAccountId, isSharedView]);
+
+  useEffect(() => {
+    if (isSharedView) return;
     if (mainAccountId) localStorage.setItem(MAIN_ACCOUNT_KEY, mainAccountId);
     else localStorage.removeItem(MAIN_ACCOUNT_KEY);
-  }, [accounts, mainAccountId, isSharedView]);
+  }, [mainAccountId, isSharedView]);
+
+  useEffect(() => {
+    if (isSharedView) return;
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === MAIN_ACCOUNT_KEY) setMainAccountId(e.newValue);
+      if (e.key !== ACCOUNTS_KEY) return;
+      const next = readAccounts(ACCOUNTS_KEY);
+      if (!next) return;
+      setAccounts(next);
+      setActiveAccountId((prev) => (next.some((a) => a.id === prev) ? prev : next[0].id));
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [isSharedView]);
 
   useEffect(() => {
     if (!isSharedView && !localStorage.getItem(ONBOARDED_KEY)) {
@@ -266,14 +272,20 @@ export default function App() {
   }, [updateActiveCollection]);
 
   const toggleCard = useCallback((cardId: string) => {
+    if (isSharedView) return;
+    const current = activeAccount.collection[cardId] || 0;
     updateActiveCollection((prev) => {
       const next = { ...prev };
-      const current = prev[cardId] || 0;
       if (current === 0) next[cardId] = 1;
       else delete next[cardId];
       return next;
     });
-  }, [updateActiveCollection]);
+    if (current > 1) {
+      setUndoAction({ type: "card", accountId: activeAccount.id, cardId, count: current });
+      if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+      undoTimerRef.current = window.setTimeout(() => setUndoAction(null), 5000);
+    }
+  }, [isSharedView, activeAccount, updateActiveCollection]);
 
   const resetCollection = useCallback(() => {
     if (Object.keys(activeAccount.collection).length === 0) return;
@@ -288,13 +300,14 @@ export default function App() {
     if (undoAction.type === "reset") {
       const { accountId, collection: snapshot } = undoAction;
       setAccounts((prev) => prev.map((a) => (a.id === accountId ? { ...a, collection: snapshot } : a)));
+    } else if (undoAction.type === "card") {
+      const { accountId, cardId, count } = undoAction;
+      setAccounts((prev) => restoreCardCount(prev, accountId, cardId, count));
     } else if (undoAction.type === "deleteAccount") {
-      const { account, index } = undoAction;
-      setAccounts((prev) => {
-        const next = [...prev];
-        next.splice(index, 0, account);
-        return next;
-      });
+      const { account, index, wasActive, wasMain } = undoAction;
+      setAccounts((prev) => restoreAccount(prev, account, index));
+      if (wasActive) setActiveAccountId(account.id);
+      if (wasMain) setMainAccountId(account.id);
     } else {
       setAccounts(undoAction.accounts);
       setActiveAccountId(undoAction.activeAccountId);
@@ -324,19 +337,18 @@ export default function App() {
   }, []);
 
   const deleteAccount = useCallback((id: string) => {
-    setAccounts((prev) => {
-      if (prev.length <= 1) return prev;
-      const index = prev.findIndex((a) => a.id === id);
-      if (index === -1) return prev;
-      const account = prev[index];
-      const next = prev.filter((a) => a.id !== id);
-      setUndoAction({ type: "deleteAccount", account, index });
-      if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
-      undoTimerRef.current = window.setTimeout(() => setUndoAction(null), 5000);
-      if (activeAccountId === id) setActiveAccountId(next[0].id);
-      return next;
-    });
-  }, [activeAccountId]);
+    const index = accounts.findIndex((a) => a.id === id);
+    if (accounts.length <= 1 || index === -1) return;
+    const account = accounts[index];
+    const wasActive = activeAccountId === id;
+    const wasMain = mainAccountId === id;
+    const remaining = accounts.filter((a) => a.id !== id);
+    setAccounts(remaining);
+    setUndoAction({ type: "deleteAccount", account, index, wasActive, wasMain });
+    if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+    undoTimerRef.current = window.setTimeout(() => setUndoAction(null), 5000);
+    if (wasActive) setActiveAccountId(remaining[0].id);
+  }, [accounts, activeAccountId, mainAccountId]);
 
   const shareUrl = useMemo(() => {
     const encoded = encodeCollection(collection);
@@ -464,64 +476,15 @@ export default function App() {
     return { total: CARDS.length, collected: unionIds.size, missing };
   }, [accounts, isSharedView]);
 
-  const tradeSuggestions = useMemo(() => {
-    if (isSharedView || accounts.length < 2) return [];
-    const result: PairSuggestion[] = [];
-    for (let i = 0; i < accounts.length; i++) {
-      for (let j = i + 1; j < accounts.length; j++) {
-        const a = accounts[i];
-        const b = accounts[j];
-        // A clan trade requires offering a duplicate of the SAME category as the
-        // card requested (Fandom wiki: "Elixir Troop cards can only be used to
-        // request for other Elixir Troop cards", same rule in Season 2) — so matching has to happen
-        // within each category, never across categories.
-        const freeSwaps: { give: Card; take: Card }[] = [];
-        (Object.keys(CATEGORY_META) as CardCategory[]).forEach((cat) => {
-          const aToB = CARDS.filter(
-            (c) => c.category === cat && (a.collection[c.id] || 0) >= 2 && (b.collection[c.id] || 0) === 0
-          );
-          const bToA = CARDS.filter(
-            (c) => c.category === cat && (b.collection[c.id] || 0) >= 2 && (a.collection[c.id] || 0) === 0
-          );
-          const matched = Math.min(aToB.length, bToA.length);
-          for (let k = 0; k < matched; k++) freeSwaps.push({ give: aToB[k], take: bToA[k] });
-        });
-        if (freeSwaps.length > 0) {
-          result.push({ a, b, freeSwaps });
-        }
-      }
-    }
-    result.sort((x, y) => {
-      const xMain = x.a.id === mainAccountId || x.b.id === mainAccountId ? 0 : 1;
-      const yMain = y.a.id === mainAccountId || y.b.id === mainAccountId ? 0 : 1;
-      return xMain - yMain;
-    });
-    return result;
-  }, [accounts, isSharedView, mainAccountId]);
+  const tradeSuggestions = useMemo(
+    () => (isSharedView ? [] : computeTradeSuggestions(accounts, mainAccountId)),
+    [accounts, isSharedView, mainAccountId]
+  );
 
-  // A clan chat trade only ever works one way: request a card you have zero
-  // of, and hand over a duplicate (2+) of a different card in the same
-  // category that the other account is missing. There's no such thing as a
-  // one-way gift or "stock up on a card you already own" via clan chat, so
-  // the main account's priority plan reuses the exact same-category matches
-  // already computed in tradeSuggestions instead of inventing a looser rule.
-  const mainPriorityPlan = useMemo(() => {
-    if (!mainAccountId) return null;
-    const swaps: { give: Card; take: Card; other: Account }[] = [];
-
-    tradeSuggestions.forEach((pair) => {
-      const mainIsA = pair.a.id === mainAccountId;
-      const mainIsB = pair.b.id === mainAccountId;
-      if (!mainIsA && !mainIsB) return;
-      const other = mainIsA ? pair.b : pair.a;
-
-      pair.freeSwaps.forEach((swap) => {
-        swaps.push(mainIsA ? { give: swap.give, take: swap.take, other } : { give: swap.take, take: swap.give, other });
-      });
-    });
-
-    return { swaps };
-  }, [tradeSuggestions, mainAccountId]);
+  const mainPriorityPlan = useMemo(
+    () => (mainAccountId ? { swaps: buildMainPlan(accounts, mainAccountId) } : null),
+    [accounts, mainAccountId]
+  );
 
   const mainAccountForPlan = mainAccountId ? accounts.find((a) => a.id === mainAccountId) ?? null : null;
 
@@ -1228,10 +1191,12 @@ export default function App() {
 
       {/* Undo toast */}
       {undoAction && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3 px-4 py-3 rounded-lg bg-[#1a1a24] border border-white/15 shadow-xl">
+        <div role="status" className="fixed bottom-4 left-1/2 -translate-x-1/2 w-max max-w-[calc(100vw-2rem)] z-20 flex items-center gap-3 px-4 py-3 rounded-lg bg-[#1a1a24] border border-white/15 shadow-xl">
           <p className="text-sm text-white/80">
             {undoAction.type === "reset"
               ? s.resetToast
+              : undoAction.type === "card"
+              ? s.cardUnmarkedToast
               : undoAction.type === "deleteAccount"
               ? s.accountDeletedToast
               : s.importedToast}
