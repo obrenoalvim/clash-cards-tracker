@@ -23,6 +23,7 @@ Helps Clash of Clans players answer: which cards do I still need, how close am I
 ## Docs
 
 - [Live app](https://clash-cards-tracker.vercel.app/): the tracker itself.
+- [Portuguese version](https://clash-cards-tracker.vercel.app/pt/) and [Spanish version](https://clash-cards-tracker.vercel.app/es/).
 - [README](https://github.com/obrenoalvim/clash-cards-tracker/blob/main/README.md): setup, scripts, project structure.
 - [Source](https://github.com/obrenoalvim/clash-cards-tracker): full source code (React + TypeScript + Vite + Tailwind CSS).
 - [Card data](https://github.com/obrenoalvim/clash-cards-tracker/blob/main/src/data/cards.ts): the full 61-card roster with categories and image sources.

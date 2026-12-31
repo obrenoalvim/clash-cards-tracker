@@ -1,8 +1,14 @@
 export const LANGS = ["en", "pt", "es"] as const;
 export type Lang = (typeof LANGS)[number];
 
+export function langPath(lang: Lang): string {
+  return lang === "en" ? "/" : `/${lang}/`;
+}
+
 export const STRINGS: Record<Lang, Record<string, string>> = {
   en: {
+    pageTitle: "Clash of Cards Season 2 Tracker: Heroes, Pets & Equipment (Clash of Clans)",
+    pageDescription: "Track your Clash of Clans 'Clash of Cards' Season 2 collection across up to 10 accounts. All 61 Hero, Pet, and Equipment cards, free trades with friends and between accounts, and milestone rewards for the January 2027 event. Saved locally, no login.",
     myCollection: "My Collection",
     share: "Share",
     reset: "Reset",
@@ -112,6 +118,8 @@ export const STRINGS: Record<Lang, Record<string, string>> = {
     youHaveForFriend: "Spare cards you have that they need:",
   },
   pt: {
+    pageTitle: "Clash of Cards Temporada 2: Lista de Cartas e Trocas (Clash of Clans)",
+    pageDescription: "Acompanhe sua coleção do Clash of Cards (Clash Carteador) Temporada 2 no Clash of Clans. As 61 cartas de heróis, mascotes e equipamentos, trocas grátis com amigos e entre contas, e as recompensas do evento de janeiro de 2027. Sem login.",
     myCollection: "Minha Coleção",
     share: "Compartilhar",
     reset: "Reiniciar",
@@ -221,6 +229,8 @@ export const STRINGS: Record<Lang, Record<string, string>> = {
     youHaveForFriend: "Suas duplicatas que faltam pra essa pessoa:",
   },
   es: {
+    pageTitle: "Clash of Cards Temporada 2: lista de cartas e intercambios (Clash of Clans)",
+    pageDescription: "Sigue tu colección de Clash of Cards Temporada 2 en Clash of Clans. Las 61 cartas de héroes, mascotas y equipamiento, intercambios gratis con amigos y entre cuentas, y las recompensas del evento de enero de 2027. Sin iniciar sesión.",
     myCollection: "Mi colección",
     share: "Compartir",
     reset: "Reiniciar",
