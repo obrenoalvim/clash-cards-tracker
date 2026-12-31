@@ -9,7 +9,7 @@ import {
   type Card,
   type CardCategory,
 } from "@/data/cards";
-import { LANGS, STRINGS, type Lang } from "@/i18n";
+import { LANGS, STRINGS, langPath, type Lang } from "@/i18n";
 import { restoreAccount, restoreCardCount } from "@/undo";
 import { buildMainPlan, compareWithFriend, computeTradeSuggestions, type Account, type FriendComparison } from "@/trades";
 import {
@@ -97,7 +97,8 @@ const EVENT_END = new Date(2027, 0, 31, 23, 59, 59); // January 31, 2027, end of
 
 function loadLang(): Lang {
   const saved = localStorage.getItem(LANG_KEY);
-  const candidates = [saved, ...navigator.languages.map((l) => l.slice(0, 2).toLowerCase())];
+  const fromPath = window.location.pathname.split("/")[1];
+  const candidates = [fromPath, saved, ...navigator.languages.map((l) => l.slice(0, 2).toLowerCase())];
   return candidates.find((c): c is Lang => LANGS.some((l) => l === c)) ?? "en";
 }
 
@@ -195,7 +196,13 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem(LANG_KEY, lang);
     document.documentElement.lang = lang;
+    document.title = STRINGS[lang].pageTitle;
   }, [lang]);
+
+  const changeLang = (next: Lang) => {
+    setLang(next);
+    window.history.replaceState(null, "", langPath(next) + window.location.hash);
+  };
 
   const isSharedView = useMemo(() => {
     return window.location.hash.startsWith("#c=");
@@ -373,8 +380,8 @@ export default function App() {
   const shareUrl = useMemo(() => {
     const encoded = encodeCollection(collection);
     return encoded
-      ? `${window.location.origin}${window.location.pathname}#c=${encoded}`
-      : window.location.origin + window.location.pathname;
+      ? `${window.location.origin}/#c=${encoded}`
+      : `${window.location.origin}/`;
   }, [collection]);
 
   const copyShareLink = useCallback(async () => {
@@ -546,7 +553,7 @@ export default function App() {
                 <Languages className="w-4 h-4" />
                 <select
                   value={lang}
-                  onChange={(e) => setLang(e.target.value as Lang)}
+                  onChange={(e) => changeLang(e.target.value as Lang)}
                   aria-label={s.language}
                   className="bg-transparent outline-none cursor-pointer"
                 >

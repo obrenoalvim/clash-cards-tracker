@@ -27,7 +27,8 @@ A React + TypeScript web app for tracking your card collection from the **Clash 
 - Vite 5
 - Tailwind CSS 3
 - lucide-react (icons)
-- Card data resolved via the [MediaWiki API](https://clashofclans.fandom.com) (`scripts/fetch-card-images.mjs`)
+- Card art from the [Clash of Clans Wiki](https://clashofclans.fandom.com)
+- One static page per language (`/`, `/pt/`, `/es/`), generated at build time by `src/seo.ts`
 
 ## Requirements
 - Node.js 18+ (recommended for Vite 5)
@@ -59,11 +60,10 @@ npm run test
 .
 ├─ index.html
 ├─ package.json
-├─ scripts/
-│  └─ fetch-card-images.mjs   # Resolves real card icons via the Fandom API
 ├─ src/
 │  ├─ App.tsx                 # UI: header, filters, card grid, progress
 │  ├─ main.tsx                # App bootstrap
+│  ├─ seo.ts                 # Per-language pages and structured data
 │  ├─ index.css                # Tailwind + global styles
 │  ├─ data/
 │  │  └─ cards.ts             # The 61 cards, category metadata and rewards
