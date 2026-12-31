@@ -16,10 +16,11 @@ A React + TypeScript web app for tracking your card collection from the **Clash 
 - Share your collection via link (state encoded in the URL, no server).
 
 ## Features
-- Search by name and filters by status (all / collected / missing) and category.
+- Search by card or hero name and filters by status (all / collected / missing) and category.
 - Local persistence via `localStorage` — your collection stays saved when you close the browser.
-- Read-only share link (`#c=...`) to show your collection to someone else.
-- Collection reset with confirmation.
+- Read-only share link (`#c=...`) to show your collection to someone else. Whoever opens it sees which trades they can make with you.
+- Up to 10 accounts, with trade suggestions between them.
+- Collection reset with undo.
 
 ## Tech stack
 - React 18 + TypeScript
