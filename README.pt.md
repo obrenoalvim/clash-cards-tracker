@@ -10,7 +10,7 @@ Aplicação web em React + TypeScript para acompanhar sua coleção de cartas do
 
 ## Visão Geral
 - Grade com as 61 cartas do evento (24 Equipamentos Comuns, 19 Equipamentos Épicos, 12 Mascotes e 6 Heróis), com ícones reais resolvidos via API do Fandom Wiki.
-- Alternância de idioma (EN/PT) no header — nomes das cartas ficam em inglês (como no jogo), o resto da interface traduz.
+- Seletor de idioma (EN/PT/ES) no header — nomes das cartas ficam em inglês (como no jogo), o resto da interface traduz.
 - Clique em qualquer parte de uma carta para marcá-la como coletada; use +/- para registrar duplicatas.
 - Progresso geral, progresso por categoria e marcos de recompensa (10/20/30/40/50/61 cartas), espelhando os números do evento.
 - Compartilhe sua coleção via link (estado codificado na URL, sem servidor).

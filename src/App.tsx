@@ -9,7 +9,7 @@ import {
   type Card,
   type CardCategory,
 } from "@/data/cards";
-import { STRINGS, type Lang } from "@/i18n";
+import { LANGS, STRINGS, type Lang } from "@/i18n";
 import {
   Search,
   Check,
@@ -102,6 +102,11 @@ const ONBOARDED_KEY = "coc-cards-onboarded";
 const LANG_KEY = "coc-cards-lang";
 const EVENT_END = new Date(2027, 0, 31, 23, 59, 59); // January 31, 2027, end of day
 
+function loadLang(): Lang {
+  const saved = localStorage.getItem(LANG_KEY);
+  return LANGS.find((l) => l === saved) ?? "en";
+}
+
 function daysUntil(date: Date): number {
   const ms = date.getTime() - Date.now();
   return Math.max(0, Math.ceil(ms / (1000 * 60 * 60 * 24)));
@@ -135,7 +140,7 @@ function readAccounts(key: string): Account[] | null {
 // Season 1 accounts keep their id and name but start Season 2 empty.
 // The Season 1 key is only read, never written, so that data stays intact.
 function loadAccounts(): Account[] {
-  const defaultName = localStorage.getItem(LANG_KEY) === "pt" ? "Conta 1" : "Account 1";
+  const defaultName = `${STRINGS[loadLang()].accountDefaultName} 1`;
   return (
     readAccounts(ACCOUNTS_KEY) ??
     readAccounts(SEASON_1_ACCOUNTS_KEY)?.map((a) => ({ ...a, collection: {} })) ?? [
@@ -181,14 +186,12 @@ export default function App() {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [undoAction, setUndoAction] = useState<UndoAction | null>(null);
   const undoTimerRef = useRef<number | null>(null);
-  const [lang, setLang] = useState<Lang>(() => {
-    const saved = localStorage.getItem(LANG_KEY);
-    return saved === "pt" ? "pt" : "en";
-  });
+  const [lang, setLang] = useState<Lang>(loadLang);
   const s = STRINGS[lang];
 
   useEffect(() => {
     localStorage.setItem(LANG_KEY, lang);
+    document.documentElement.lang = lang;
   }, [lang]);
 
   const isSharedView = useMemo(() => {
@@ -552,14 +555,21 @@ export default function App() {
             </div>
 
             <div className="flex items-center gap-2">
-              <button
-                onClick={() => setLang(lang === "en" ? "pt" : "en")}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition text-sm font-semibold"
-                aria-label="Toggle language"
-              >
+              <label className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 focus-within:ring-2 focus-within:ring-white/40 transition text-sm font-semibold">
                 <Languages className="w-4 h-4" />
-                {s.langToggle}
-              </button>
+                <select
+                  value={lang}
+                  onChange={(e) => setLang(e.target.value as Lang)}
+                  aria-label={s.language}
+                  className="bg-transparent outline-none cursor-pointer"
+                >
+                  {LANGS.map((l) => (
+                    <option key={l} value={l} className="bg-[#0a0a12] text-white">
+                      {l.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+              </label>
               {isSharedView ? (
                 <a
                   href={window.location.pathname}
@@ -764,7 +774,7 @@ export default function App() {
                   }`}
                 >
                   <span style={{ color: meta.color }}>{categoryIcons[cat]}</span>
-                  {lang === "pt" ? meta.shortPt : meta.short}
+                  {meta.short[lang]}
                 </button>
               );
             })}
@@ -828,7 +838,7 @@ export default function App() {
                   key={r.count}
                   className="absolute top-0 bottom-0 w-0.5 bg-white/30"
                   style={{ left: `${(r.count / stats.total) * 100}%` }}
-                  title={`${r.count}: ${lang === "pt" ? r.namePt : r.name}`}
+                  title={`${r.count}: ${r.name[lang]}`}
                 />
               ))}
             </div>
@@ -853,7 +863,7 @@ export default function App() {
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-sm font-bold flex items-center gap-1.5" style={{ color: meta.color }}>
                         {categoryIcons[cat]}
-                        {lang === "pt" ? meta.shortPt : meta.short}
+                        {meta.short[lang]}
                       </span>
                       {complete && <Check className="w-4 h-4 text-green-400" />}
                     </div>
@@ -872,7 +882,7 @@ export default function App() {
                     </div>
                     {complete && (
                       <p className="text-xs text-green-400 mt-2 flex items-center gap-1">
-                        <Trophy className="w-3 h-3" /> {SET_REWARDS[cat].emoji} {lang === "pt" ? SET_REWARDS[cat].namePt : SET_REWARDS[cat].name}
+                        <Trophy className="w-3 h-3" /> {SET_REWARDS[cat].emoji} {SET_REWARDS[cat].name[lang]}
                       </p>
                     )}
                   </div>
@@ -905,7 +915,7 @@ export default function App() {
                   >
                     <div className="text-2xl mb-1">{r.emoji}</div>
                     <div className="text-xs font-bold text-white/80">{r.count}</div>
-                    <div className="text-[10px] text-white/40 leading-tight mt-0.5">{lang === "pt" ? r.namePt : r.name}</div>
+                    <div className="text-[10px] text-white/40 leading-tight mt-0.5">{r.name[lang]}</div>
                     {earned && <Check className="w-3 h-3 text-green-400 mx-auto mt-1" />}
                   </div>
                 );
@@ -958,7 +968,7 @@ export default function App() {
                             style={{ color: active ? meta.color : undefined }}
                           >
                             {categoryIcons[cat]}
-                            {lang === "pt" ? meta.shortPt : meta.short}
+                            {meta.short[lang]}
                           </span>
                           <div className="mt-1.5 text-lg font-black text-white">{count}</div>
                         </div>
@@ -996,7 +1006,7 @@ export default function App() {
                       <div key={cat} className="rounded-xl p-3 border border-white/5 bg-white/[0.03]">
                         <span className="text-xs font-bold flex items-center gap-1.5" style={{ color: meta.color }}>
                           {categoryIcons[cat]}
-                          {lang === "pt" ? meta.shortPt : meta.short}
+                          {meta.short[lang]}
                         </span>
                         <div className="mt-1.5 flex items-baseline gap-1">
                           <span className="text-lg font-black text-white">{gemCost.perCategory[cat]}</span>
@@ -1508,7 +1518,7 @@ const CardItem = memo(function CardItem({
         {/* Category + hero that uses the equipment */}
         <div className="mb-2.5 leading-tight">
           <span className="block text-[10px] font-semibold uppercase tracking-wide" style={{ color: meta.color }}>
-            {lang === "pt" ? meta.shortPt : meta.short}
+            {meta.short[lang]}
           </span>
           <span className="block text-[10px] text-white/40 min-h-[1.25em]">{card.hero}</span>
         </div>
@@ -1528,7 +1538,7 @@ const CardItem = memo(function CardItem({
         {expanded && (
           <>
             <p className="text-xs text-white/50 leading-relaxed mb-2 italic">
-              {lang === "pt" ? card.descriptionPt : card.description}
+              {card.description[lang]}
             </p>
             <a
               href={card.wikiUrl}

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { LANGS } from "@/i18n";
 import { CARDS, REWARDS, type CardCategory } from "./cards";
 
 const EXPECTED_TOTALS: Record<CardCategory, number> = {
@@ -37,9 +38,11 @@ describe("card roster", () => {
     }
   });
 
-  it("every card has a Portuguese description", () => {
+  it("every card has a description in every language", () => {
     for (const card of CARDS) {
-      expect(card.descriptionPt, `${card.id} descriptionPt`).toBeTruthy();
+      for (const lang of LANGS) {
+        expect(card.description[lang], `${card.id} description ${lang}`).toBeTruthy();
+      }
     }
   });
 });

@@ -10,7 +10,7 @@ A React + TypeScript web app for tracking your card collection from the **Clash 
 
 ## Overview
 - A grid with the event's 61 cards (24 Common Equipment, 19 Epic Equipment, 12 Pets and 6 Heroes), with real icons resolved via the Fandom Wiki API.
-- Language toggle (EN/PT) in the header — card names stay in English (as in the game), the rest of the interface translates.
+- Language selector (EN/PT/ES) in the header — card names stay in English (as in the game), the rest of the interface translates.
 - Click anywhere on a card to mark it as collected; use +/- to record duplicates.
 - Overall progress, per-category progress, and reward milestones (10/20/30/40/50/61 cards), mirroring the event's numbers.
 - Share your collection via link (state encoded in the URL, no server).
