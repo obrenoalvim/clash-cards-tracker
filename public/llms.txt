@@ -14,6 +14,7 @@ Helps Clash of Clans players answer: which cards do I still need, how close am I
 - From January 8, 2027, missing cards can be bought directly with gems in the game. Rewards must be claimed by February 2, 2027, 08:00 UTC.
 - Multi-account tracking: up to 10 accounts as tabs in one browser, one markable as "main." Export/import moves accounts between browsers or devices as JSON (localStorage is per-origin, so it never syncs on its own).
 - Trade Suggestions compares every pair of accounts and lists free swaps, where each account holds a duplicate the other one needs in the same card category.
+- Opening another player's shared link compares both collections and lists the free swaps and spare cards the two players can trade.
 - Gem prices and Trader Shop rates for Season 2 are not shown because Supercell has not published them yet.
 - Card artwork and names are sourced from the Clash of Clans Fandom Wiki.
 - No login and no server. Collection state lives in the browser's localStorage, and a single account's collection can optionally be shared via a URL-encoded link.

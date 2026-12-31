@@ -21,6 +21,12 @@ export interface MainPlanSwap extends Swap {
   other: Account;
 }
 
+export interface FriendComparison {
+  swaps: Swap[];
+  theirSpares: Card[];
+  mySpares: Card[];
+}
+
 const CATEGORIES = Object.keys(CATEGORY_META) as CardCategory[];
 
 export function computeTradeSuggestions(accounts: Account[], mainId: string | null): PairSuggestion[] {
@@ -45,6 +51,24 @@ export function computeTradeSuggestions(accounts: Account[], mainId: string | nu
   }
   const isMainPair = (p: PairSuggestion) => p.a.id === mainId || p.b.id === mainId;
   return result.sort((x, y) => Number(!isMainPair(x)) - Number(!isMainPair(y)));
+}
+
+export function compareWithFriend(
+  mine: Account["collection"],
+  theirs: Account["collection"]
+): FriendComparison {
+  const [pair] = computeTradeSuggestions(
+    [
+      { id: "mine", name: "", collection: mine },
+      { id: "theirs", name: "", collection: theirs },
+    ],
+    null
+  );
+  return {
+    swaps: pair?.freeSwaps ?? [],
+    theirSpares: CARDS.filter((c) => (theirs[c.id] || 0) >= 2 && !mine[c.id]),
+    mySpares: CARDS.filter((c) => (mine[c.id] || 0) >= 2 && !theirs[c.id]),
+  };
 }
 
 export function buildMainPlan(accounts: Account[], mainId: string | null): MainPlanSwap[] {

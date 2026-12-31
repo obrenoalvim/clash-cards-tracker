@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildMainPlan, computeTradeSuggestions, type Account } from "./trades";
+import { buildMainPlan, compareWithFriend, computeTradeSuggestions, type Account } from "./trades";
 
 const A = "barbarian-puppet";
 const B = "rage-vial";
@@ -11,6 +11,19 @@ const account = (id: string, collection: Record<string, number>): Account => ({
   id,
   name: id,
   collection,
+});
+
+describe("compareWithFriend", () => {
+  it("pairs duplicates of the same category and lists each side's useful spares", () => {
+    const result = compareWithFriend({ [A]: 2, [PET]: 2 }, { [B]: 3, [C]: 1 });
+    expect(result.swaps.map((s) => [s.give.id, s.take.id])).toEqual([[A, B]]);
+    expect(result.theirSpares.map((c) => c.id)).toEqual([B]);
+    expect(result.mySpares.map((c) => c.id)).toEqual([A, PET]);
+  });
+
+  it("offers nothing when both collections are the same", () => {
+    expect(compareWithFriend({ [A]: 2 }, { [A]: 2 })).toEqual({ swaps: [], theirSpares: [], mySpares: [] });
+  });
 });
 
 describe("buildMainPlan", () => {

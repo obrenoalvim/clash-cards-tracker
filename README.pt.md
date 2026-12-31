@@ -16,10 +16,11 @@ Aplicação web em React + TypeScript para acompanhar sua coleção de cartas do
 - Compartilhe sua coleção via link (estado codificado na URL, sem servidor).
 
 ## Funcionalidades
-- Busca por nome e filtros por status (todas / coletadas / faltando) e categoria.
+- Busca por nome da carta ou do herói e filtros por status (todas / coletadas / faltando) e categoria.
 - Persistência local via `localStorage` — sua coleção continua salva ao fechar o navegador.
-- Link de compartilhamento somente-leitura (`#c=...`) para mostrar sua coleção a outra pessoa.
-- Reset de coleção com confirmação.
+- Link de compartilhamento somente-leitura (`#c=...`) para mostrar sua coleção a outra pessoa. Quem abre vê quais trocas pode fazer com você.
+- Até 10 contas, com sugestões de troca entre elas.
+- Reset de coleção com opção de desfazer.
 
 ## Tecnologias
 - React 18 + TypeScript

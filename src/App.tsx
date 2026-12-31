@@ -11,7 +11,7 @@ import {
 } from "@/data/cards";
 import { LANGS, STRINGS, type Lang } from "@/i18n";
 import { restoreAccount, restoreCardCount } from "@/undo";
-import { buildMainPlan, computeTradeSuggestions, type Account } from "@/trades";
+import { buildMainPlan, compareWithFriend, computeTradeSuggestions, type Account, type FriendComparison } from "@/trades";
 import {
   Search,
   Check,
@@ -33,6 +33,7 @@ import {
   Crown,
   ExternalLink,
   Languages,
+  Pencil,
   Plus,
   Gem,
   ArrowRightLeft,
@@ -46,6 +47,7 @@ import {
 type Collection = Record<string, number>;
 type FilterMode = "all" | "collected" | "missing";
 type CategoryFilter = "all" | CardCategory;
+type CopyStatus = "idle" | "copied" | "failed";
 
 // Trader Shop only trades duplicates of the *same* card and never your last copy of that card.
 function computeTraderPacks(
@@ -95,7 +97,8 @@ const EVENT_END = new Date(2027, 0, 31, 23, 59, 59); // January 31, 2027, end of
 
 function loadLang(): Lang {
   const saved = localStorage.getItem(LANG_KEY);
-  return LANGS.find((l) => l === saved) ?? "en";
+  const candidates = [saved, ...navigator.languages.map((l) => l.slice(0, 2).toLowerCase())];
+  return candidates.find((c): c is Lang => LANGS.some((l) => l === c)) ?? "en";
 }
 
 function daysUntil(date: Date): number {
@@ -145,6 +148,15 @@ function loadActiveAccountId(accounts: Account[]): string {
   return saved && accounts.some((a) => a.id === saved) ? saved : accounts[0].id;
 }
 
+async function copyText(text: string): Promise<CopyStatus> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return "copied";
+  } catch {
+    return "failed";
+  }
+}
+
 function encodeCollection(col: Collection): string {
   const entries = Object.entries(col).filter(([, v]) => v > 0);
   if (entries.length === 0) return "";
@@ -167,8 +179,8 @@ export default function App() {
   const [filterMode, setFilterMode] = useState<FilterMode>("all");
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
   const [showShare, setShowShare] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [exported, setExported] = useState(false);
+  const [shareStatus, setShareStatus] = useState<CopyStatus>("idle");
+  const [exportStatus, setExportStatus] = useState<CopyStatus>("idle");
   const [showImport, setShowImport] = useState(false);
   const [importText, setImportText] = useState("");
   const [importError, setImportError] = useState<string | null>(null);
@@ -242,6 +254,14 @@ export default function App() {
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
+  }, [isSharedView]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      if (isSharedView || window.location.hash.startsWith("#c=")) window.location.reload();
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
   }, [isSharedView]);
 
   useEffect(() => {
@@ -357,16 +377,14 @@ export default function App() {
       : window.location.origin + window.location.pathname;
   }, [collection]);
 
-  const copyShareLink = useCallback(() => {
-    navigator.clipboard.writeText(shareUrl);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const copyShareLink = useCallback(async () => {
+    setShareStatus(await copyText(shareUrl));
+    setTimeout(() => setShareStatus("idle"), 2000);
   }, [shareUrl]);
 
-  const exportAccounts = useCallback(() => {
-    navigator.clipboard.writeText(JSON.stringify(accounts, null, 2));
-    setExported(true);
-    setTimeout(() => setExported(false), 2000);
+  const exportAccounts = useCallback(async () => {
+    setExportStatus(await copyText(JSON.stringify(accounts, null, 2)));
+    setTimeout(() => setExportStatus("idle"), 2000);
   }, [accounts]);
 
   const importAccounts = useCallback(() => {
@@ -420,7 +438,8 @@ export default function App() {
   const filteredCards = useMemo(() => {
     const list = CARDS.filter((card) => {
       if (categoryFilter !== "all" && card.category !== categoryFilter) return false;
-      if (search && !card.name.toLowerCase().includes(search.toLowerCase())) return false;
+      const term = search.trim().toLowerCase();
+      if (term && !`${card.name} ${card.hero ?? ""}`.toLowerCase().includes(term)) return false;
       const count = collection[card.id] || 0;
       if (filterMode === "collected" && count === 0) return false;
       if (filterMode === "missing" && count > 0) return false;
@@ -481,6 +500,11 @@ export default function App() {
     [accounts, isSharedView, mainAccountId]
   );
 
+  const friendTrades = useMemo(
+    () => (isSharedView ? compareWithFriend(activeAccount.collection, sharedCollection) : null),
+    [isSharedView, activeAccount, sharedCollection]
+  );
+
   const mainPriorityPlan = useMemo(
     () => (mainAccountId ? { swaps: buildMainPlan(accounts, mainAccountId) } : null),
     [accounts, mainAccountId]
@@ -503,7 +527,7 @@ export default function App() {
       </div>
 
       {/* Header */}
-      <header className="relative z-10 border-b border-white/5 bg-[#0a0a12]/80 backdrop-blur-md sticky top-0">
+      <header className="relative z-10 border-b border-white/5 bg-[#0a0a12]/80 backdrop-blur-md sm:sticky sm:top-0">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div>
@@ -545,6 +569,8 @@ export default function App() {
                 <>
                   <button
                     onClick={() => setShowShare(!showShare)}
+                    aria-label={s.share}
+                    aria-expanded={showShare}
                     className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition text-sm font-semibold"
                   >
                     <Share2 className="w-4 h-4" />
@@ -552,14 +578,19 @@ export default function App() {
                   </button>
                   <button
                     onClick={exportAccounts}
+                    aria-label={exportStatus === "idle" ? s.exportAll : exportStatus === "copied" ? s.copied : s.copyFailed}
                     title={s.exportHint}
                     className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition text-sm font-semibold"
                   >
-                    {exported ? <CheckCheck className="w-4 h-4" /> : <Download className="w-4 h-4" />}
-                    <span className="hidden sm:inline">{exported ? s.copied : s.exportAll}</span>
+                    {exportStatus === "copied" ? <CheckCheck className="w-4 h-4" /> : <Download className="w-4 h-4" />}
+                    <span className={exportStatus === "idle" ? "hidden sm:inline" : ""}>
+                      {exportStatus === "idle" ? s.exportAll : exportStatus === "copied" ? s.copied : s.copyFailed}
+                    </span>
                   </button>
                   <button
                     onClick={() => setShowImport(!showImport)}
+                    aria-label={s.importAll}
+                    aria-expanded={showImport}
                     title={s.importHint}
                     className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition text-sm font-semibold"
                   >
@@ -568,6 +599,7 @@ export default function App() {
                   </button>
                   <button
                     onClick={resetCollection}
+                    aria-label={s.reset}
                     className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 transition text-sm font-semibold"
                   >
                     <RotateCcw className="w-4 h-4" />
@@ -600,14 +632,16 @@ export default function App() {
               <input
                 readOnly
                 value={shareUrl}
+                aria-label={s.share}
+                onFocus={(e) => e.target.select()}
                 className="flex-1 bg-transparent text-sm text-white/70 outline-none min-w-0"
               />
               <button
                 onClick={copyShareLink}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-sm font-semibold shrink-0"
               >
-                {copied ? <CheckCheck className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                {copied ? s.copied : s.copy}
+                {shareStatus === "copied" ? <CheckCheck className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                {shareStatus === "idle" ? s.copy : shareStatus === "copied" ? s.copied : s.copyFailed}
               </button>
             </div>
           )}
@@ -685,6 +719,36 @@ export default function App() {
           </div>
         )}
 
+        {friendTrades && (
+          <FriendTrades
+            s={s}
+            accounts={accounts}
+            activeAccount={activeAccount}
+            onSelectAccount={setActiveAccountId}
+            trades={friendTrades}
+          />
+        )}
+
+        <section className="mb-6" aria-label={s.collectionProgress}>
+          <div className="flex items-baseline justify-between gap-3 text-sm mb-2">
+            <span className="font-bold text-white/90 whitespace-nowrap">
+              {stats.collected}/{stats.total}
+              <span className="text-amber-400 ml-2">{Math.round((stats.collected / stats.total) * 100)}%</span>
+            </span>
+            {nextReward && (
+              <span className="text-xs text-white/60 text-right">
+                {s.nextReward} ({nextReward.count}): {nextReward.emoji} {nextReward.name[lang]}
+              </span>
+            )}
+          </div>
+          <div className="h-2 rounded-full bg-white/5 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-amber-500 transition-all duration-700 ease-out"
+              style={{ width: `${(stats.collected / stats.total) * 100}%` }}
+            />
+          </div>
+        </section>
+
         {/* Controls */}
         <section className="mb-6 space-y-4">
           <div className="flex flex-col sm:flex-row gap-3">
@@ -693,6 +757,7 @@ export default function App() {
               <input
                 type="text"
                 placeholder={s.searchPlaceholder}
+                aria-label={s.searchPlaceholder}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-sm placeholder:text-white/30 focus:outline-none focus:border-white/30 transition"
@@ -704,6 +769,7 @@ export default function App() {
                 <button
                   key={mode}
                   onClick={() => setFilterMode(mode)}
+                  aria-pressed={filterMode === mode}
                   className={`px-3 sm:px-4 py-2.5 rounded-lg text-sm font-semibold transition ${
                     filterMode === mode
                       ? "bg-white/15 text-white"
@@ -1263,7 +1329,7 @@ function AccountTabs({
             onClick={() => onToggleMain(account.id)}
             aria-label={s.markAsMain}
             title={s.markAsMain}
-            className={`p-0.5 transition ${
+            className={`w-6 h-6 flex items-center justify-center transition ${
               account.id === mainId ? "text-amber-400" : "text-white/20 hover:text-amber-300"
             }`}
           >
@@ -1275,6 +1341,7 @@ function AccountTabs({
               value={draftName}
               onChange={(e) => setDraftName(e.target.value)}
               onBlur={commitEditing}
+              aria-label={s.renameAccount}
               onKeyDown={(e) => {
                 if (e.key === "Enter") commitEditing();
                 if (e.key === "Escape") setEditingId(null);
@@ -1290,11 +1357,23 @@ function AccountTabs({
               {account.name}
             </button>
           )}
+          {account.id === activeId && editingId !== account.id && (
+            <button
+              onClick={() => startEditing(account)}
+              aria-label={s.renameAccount}
+              title={s.renameAccount}
+              className="w-6 h-6 flex items-center justify-center transition text-white/40 hover:text-white"
+            >
+              <Pencil className="w-3 h-3" />
+            </button>
+          )}
           {accounts.length > 1 && (
             <button
               onClick={() => onDelete(account.id)}
               aria-label={s.deleteAccount}
-              className="opacity-0 group-hover:opacity-100 transition text-white/30 hover:text-red-400 p-0.5"
+              className={`w-6 h-6 flex items-center justify-center transition text-white/40 hover:text-red-400 ${
+                account.id === activeId ? "" : "opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+              }`}
             >
               <X className="w-3 h-3" />
             </button>
@@ -1376,6 +1455,87 @@ function TradeOfferCard({
   );
 }
 
+function FriendTrades({
+  s,
+  accounts,
+  activeAccount,
+  onSelectAccount,
+  trades,
+}: {
+  s: Record<string, string>;
+  accounts: Account[];
+  activeAccount: Account;
+  onSelectAccount: (id: string) => void;
+  trades: FriendComparison;
+}) {
+  const isEmpty = Object.keys(activeAccount.collection).length === 0;
+  const spares = [
+    { label: s.friendHasForYou, cards: trades.theirSpares },
+    { label: s.youHaveForFriend, cards: trades.mySpares },
+  ].filter(({ cards }) => cards.length > 0);
+
+  return (
+    <section className="mb-6 rounded-2xl bg-gradient-to-br from-cyan-500/[0.08] to-transparent border border-cyan-400/25 p-4 sm:p-6">
+      <div className="flex items-center justify-between gap-3 flex-wrap mb-1">
+        <h2 className="text-sm font-bold text-cyan-300 flex items-center gap-2">
+          <ArrowRightLeft className="w-4 h-4" /> {s.friendTradesTitle}
+        </h2>
+        {accounts.length > 1 && (
+          <select
+            value={activeAccount.id}
+            onChange={(e) => onSelectAccount(e.target.value)}
+            aria-label={s.friendTradesAccount}
+            className="px-2 py-1.5 rounded-lg bg-[#1a1a24] border border-white/10 text-sm font-semibold max-w-full"
+          >
+            {accounts.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+      {isEmpty ? (
+        <p className="text-sm text-white/60">{s.friendTradesEmpty}</p>
+      ) : (
+        <>
+          <p className="text-xs text-white/60 mb-4">{s.friendTradesSubtitle}</p>
+          {trades.swaps.length > 0 && (
+            <div className="flex flex-wrap gap-2 mb-4">
+              {trades.swaps.map(({ give, take }) => (
+                <TradeOfferCard
+                  key={`${give.id}-${take.id}`}
+                  s={s}
+                  requesting={take}
+                  offering={give}
+                  badge={
+                    <span className="px-2 py-0.5 rounded-full bg-green-500/15 text-green-300 text-[10px] font-bold">
+                      {s.tradeFreeBadge}
+                    </span>
+                  }
+                />
+              ))}
+            </div>
+          )}
+          {trades.swaps.length === 0 && <p className="text-sm text-white/60 mb-3">{s.friendTradesNone}</p>}
+          {spares.map(({ label, cards }) => (
+            <div key={label} className="mt-3">
+              <p className="text-xs text-white/60 mb-1.5">{label}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {cards.map((card) => (
+                  <span key={card.id} className="px-2 py-1 rounded-md bg-white/5 text-white/70 text-xs font-semibold">
+                    {card.name}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </>
+      )}
+    </section>
+  );
+}
+
 const CardItem = memo(function CardItem({
   card,
   count,
@@ -1403,7 +1563,7 @@ const CardItem = memo(function CardItem({
   const [imgLoaded, setImgLoaded] = useState(false);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (isShared) return;
+    if (isShared || e.target !== e.currentTarget) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       onToggle();
@@ -1469,7 +1629,7 @@ const CardItem = memo(function CardItem({
             </div>
           )}
           {duplicates > 0 && (
-            <span className="absolute top-1 right-1 px-1.5 py-0.5 rounded-md bg-black/60 text-[10px] font-bold text-amber-300">
+            <span className="absolute top-1 right-1 px-1.5 py-0.5 rounded-md bg-black/60 text-[10px] leading-4 font-bold text-amber-300">
               x{count}
             </span>
           )}
@@ -1494,6 +1654,8 @@ const CardItem = memo(function CardItem({
             e.stopPropagation();
             onExpand();
           }}
+          aria-expanded={expanded}
+          aria-label={`${expanded ? s.hide : s.info}: ${card.name}`}
           className="w-full flex items-center justify-center gap-1 py-1 rounded-md bg-white/5 hover:bg-white/10 text-[10px] text-white/50 transition mb-2"
         >
           {expanded ? s.hide : s.info}
@@ -1543,6 +1705,7 @@ const CardItem = memo(function CardItem({
                     onSetCount(count - 1);
                   }}
                   disabled={count <= 1}
+                  aria-label={`${s.removeCopy}: ${card.name}`}
                   title={count <= 1 ? s.minusDisabledTitle : undefined}
                   className="w-7 h-7 flex items-center justify-center rounded-lg bg-white/5 hover:enabled:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed text-white/60 text-sm font-bold transition"
                 >
@@ -1553,6 +1716,7 @@ const CardItem = memo(function CardItem({
                     e.stopPropagation();
                     onSetCount(count + 1);
                   }}
+                  aria-label={`${s.addCopy}: ${card.name}`}
                   className="w-7 h-7 flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 text-white/60 text-sm font-bold transition"
                 >
                   +
