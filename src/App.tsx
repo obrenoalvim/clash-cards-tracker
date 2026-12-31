@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState, useCallback, useRef, memo } from "react";
 import {
   CARDS,
   CATEGORY_META,
-  RARITY_META,
   SET_REWARDS,
   REWARDS,
   GEM_COST_PER_CARD,
+  TRADER_DUPLICATES_PER_PACK,
   type Card,
   type CardCategory,
 } from "@/data/cards";
@@ -25,8 +25,10 @@ import {
   Lock,
   Copy,
   CheckCheck,
-  Hammer,
-  Zap,
+  Shield,
+  Wand2,
+  PawPrint,
+  Crown,
   ExternalLink,
   Languages,
   Plus,
@@ -55,16 +57,17 @@ interface PairSuggestion {
   freeSwaps: { give: Card; take: Card }[];
 }
 
-// Trader Shop only trades duplicates of the *same* card (2-for-1, or 3-for-1
-// for Super Troops) and never your last copy of that card.
-function computeTraderPacks(collection: Collection): Record<CardCategory, number> {
+// Trader Shop only trades duplicates of the *same* card and never your last copy of that card.
+function computeTraderPacks(
+  collection: Collection,
+  duplicatesPerPack: Record<CardCategory, number>
+): Record<CardCategory, number> {
   const perCategory = {} as Record<CardCategory, number>;
   (Object.keys(CATEGORY_META) as CardCategory[]).forEach((cat) => (perCategory[cat] = 0));
   CARDS.forEach((card) => {
     const count = collection[card.id] || 0;
     if (count <= 1) return;
-    const batchSize = card.category === "super-troop" ? 3 : 2;
-    perCategory[card.category] += Math.floor((count - 1) / batchSize);
+    perCategory[card.category] += Math.floor((count - 1) / duplicatesPerPack[card.category]);
   });
   return perCategory;
 }
@@ -90,14 +93,14 @@ function isValidAccountsShape(value: unknown): value is Account[] {
   );
 }
 
-const STORAGE_KEY = "coc-cards-collection";
-const ACCOUNTS_KEY = "coc-cards-accounts";
+const SEASON_1_ACCOUNTS_KEY = "coc-cards-accounts";
+const ACCOUNTS_KEY = "coc-cards-s2-accounts";
 const ACTIVE_ACCOUNT_KEY = "coc-cards-active-account";
 const MAIN_ACCOUNT_KEY = "coc-cards-main-account";
 const MAX_ACCOUNTS = 10;
 const ONBOARDED_KEY = "coc-cards-onboarded";
 const LANG_KEY = "coc-cards-lang";
-const EVENT_END = new Date(2026, 7, 31, 23, 59, 59); // August 31, 2026, end of day
+const EVENT_END = new Date(2027, 0, 31, 23, 59, 59); // January 31, 2027, end of day
 
 function daysUntil(date: Date): number {
   const ms = date.getTime() - Date.now();
@@ -108,27 +111,37 @@ function makeAccountId(): string {
   return `acc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 }
 
-// One-time migration: players who used the site before multi-account support
-// get their existing collection promoted to their first account.
+const CARD_IDS = new Set(CARDS.map((c) => c.id));
+
+function cleanCollection(collection: Record<string, unknown>): Collection {
+  return Object.fromEntries(
+    Object.entries(collection).filter(
+      (entry): entry is [string, number] =>
+        CARD_IDS.has(entry[0]) && Number.isInteger(entry[1]) && (entry[1] as number) > 0
+    )
+  );
+}
+
+function readAccounts(key: string): Account[] | null {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(key) ?? "null");
+    if (!isValidAccountsShape(parsed)) return null;
+    return parsed.map((a) => ({ ...a, collection: cleanCollection(a.collection) }));
+  } catch {
+    return null;
+  }
+}
+
+// Season 1 accounts keep their id and name but start Season 2 empty.
+// The Season 1 key is only read, never written, so that data stays intact.
 function loadAccounts(): Account[] {
-  try {
-    const raw = localStorage.getItem(ACCOUNTS_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    }
-  } catch {
-    // fall through to migration
-  }
   const defaultName = localStorage.getItem(LANG_KEY) === "pt" ? "Conta 1" : "Account 1";
-  let legacyCollection: Collection = {};
-  try {
-    const legacyRaw = localStorage.getItem(STORAGE_KEY);
-    legacyCollection = legacyRaw ? JSON.parse(legacyRaw) : {};
-  } catch {
-    // ignore corrupt legacy data
-  }
-  return [{ id: "account-1", name: defaultName, collection: legacyCollection }];
+  return (
+    readAccounts(ACCOUNTS_KEY) ??
+    readAccounts(SEASON_1_ACCOUNTS_KEY)?.map((a) => ({ ...a, collection: {} })) ?? [
+      { id: "account-1", name: defaultName, collection: {} },
+    ]
+  );
 }
 
 function loadActiveAccountId(accounts: Account[]): string {
@@ -143,12 +156,12 @@ function encodeCollection(col: Collection): string {
 }
 
 function decodeCollection(str: string): Collection {
-  const col: Collection = {};
+  const col: Record<string, number> = {};
   for (const part of str.split(",")) {
     const [id, count] = part.split(":");
     if (id && count) col[id] = parseInt(count, 10) || 0;
   }
-  return col;
+  return cleanCollection(col);
 }
 
 export default function App() {
@@ -353,7 +366,9 @@ export default function App() {
       setImportError(s.importInvalid);
       return;
     }
-    const next = parsed.slice(0, MAX_ACCOUNTS);
+    const next = parsed
+      .slice(0, MAX_ACCOUNTS)
+      .map((a) => ({ ...a, collection: cleanCollection(a.collection) }));
     setUndoAction({ type: "import", accounts, activeAccountId });
     if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
     undoTimerRef.current = window.setTimeout(() => setUndoAction(null), 5000);
@@ -373,10 +388,10 @@ export default function App() {
     );
 
     const byCategory: Record<CardCategory, { total: number; collected: number }> = {
-      elixir: { total: 0, collected: 0 },
-      "dark-elixir": { total: 0, collected: 0 },
-      "builder-base": { total: 0, collected: 0 },
-      "super-troop": { total: 0, collected: 0 },
+      "common-equipment": { total: 0, collected: 0 },
+      "epic-equipment": { total: 0, collected: 0 },
+      pet: { total: 0, collected: 0 },
+      hero: { total: 0, collected: 0 },
     };
 
     CARDS.forEach((card) => {
@@ -414,19 +429,22 @@ export default function App() {
   }, [stats.collected]);
 
   const gemCost = useMemo(() => {
+    const prices = GEM_COST_PER_CARD;
+    if (!prices) return null;
     const perCategory = {} as Record<CardCategory, number>;
     let total = 0;
     (Object.keys(CATEGORY_META) as CardCategory[]).forEach((cat) => {
       const missing = stats.byCategory[cat].total - stats.byCategory[cat].collected;
-      const cost = missing * GEM_COST_PER_CARD[cat];
+      const cost = missing * prices[cat];
       perCategory[cat] = cost;
       total += cost;
     });
-    return { perCategory, total };
+    return { prices, perCategory, total };
   }, [stats]);
 
   const traderShop = useMemo(() => {
-    const perCategory = computeTraderPacks(collection);
+    if (!TRADER_DUPLICATES_PER_PACK) return null;
+    const perCategory = computeTraderPacks(collection, TRADER_DUPLICATES_PER_PACK);
     const total = Object.values(perCategory).reduce((sum, n) => sum + n, 0);
     return { perCategory, total };
   }, [collection]);
@@ -452,7 +470,7 @@ export default function App() {
         const b = accounts[j];
         // A clan trade requires offering a duplicate of the SAME category as the
         // card requested (Fandom wiki: "Elixir Troop cards can only be used to
-        // request for other Elixir Troop cards") — so matching has to happen
+        // request for other Elixir Troop cards", same rule in Season 2) — so matching has to happen
         // within each category, never across categories.
         const freeSwaps: { give: Card; take: Card }[] = [];
         (Object.keys(CATEGORY_META) as CardCategory[]).forEach((cat) => {
@@ -505,10 +523,10 @@ export default function App() {
   const mainAccountForPlan = mainAccountId ? accounts.find((a) => a.id === mainAccountId) ?? null : null;
 
   const categoryIcons: Record<CardCategory, React.ReactNode> = {
-    elixir: <DropletIcon />,
-    "dark-elixir": <MoonIcon />,
-    "builder-base": <Hammer className="w-4 h-4" />,
-    "super-troop": <Zap className="w-4 h-4" />,
+    "common-equipment": <Shield className="w-4 h-4" />,
+    "epic-equipment": <Wand2 className="w-4 h-4" />,
+    pet: <PawPrint className="w-4 h-4" />,
+    hero: <Crown className="w-4 h-4" />,
   };
 
   return (
@@ -906,12 +924,13 @@ export default function App() {
               <li>{s.moreCardsItem2}</li>
               <li>{s.moreCardsItem3}</li>
               <li>{s.moreCardsItem4}</li>
+              <li>{s.moreCardsItem5}</li>
             </ul>
           </div>
         </section>
 
         {/* Trader Shop packs available */}
-        {!isSharedView && (
+        {!isSharedView && traderShop && (
           <section className="mb-8">
             <div className="rounded-2xl bg-gradient-to-br from-amber-500/[0.08] to-transparent border border-amber-500/20 p-6">
               <h3 className="text-sm font-bold text-amber-400 mb-1 flex items-center gap-2">
@@ -957,7 +976,7 @@ export default function App() {
         )}
 
         {/* Gem cost to complete collection */}
-        {!isSharedView && (
+        {!isSharedView && gemCost && (
           <section className="mb-8">
             <div className="rounded-2xl bg-gradient-to-br from-cyan-500/[0.08] to-transparent border border-cyan-500/20 p-6">
               <h3 className="text-sm font-bold text-cyan-400 mb-1 flex items-center gap-2">
@@ -983,7 +1002,7 @@ export default function App() {
                           <span className="text-lg font-black text-white">{gemCost.perCategory[cat]}</span>
                           <Gem className="w-3 h-3 text-cyan-400" />
                         </div>
-                        <p className="text-[10px] text-white/40 mt-0.5">{missing} × {GEM_COST_PER_CARD[cat]}</p>
+                        <p className="text-[10px] text-white/40 mt-0.5">{missing} × {gemCost.prices[cat]}</p>
                       </div>
                     );
                   })}
@@ -1326,13 +1345,12 @@ function AccountTabs({
 function MiniCardImage({ card }: { card: Card }) {
   const [imgError, setImgError] = useState(false);
   const meta = CATEGORY_META[card.category];
-  const rarity = RARITY_META[card.rarity];
   return (
     <div
       className="w-14 h-14 rounded-lg overflow-hidden flex items-center justify-center text-2xl shrink-0 border-2"
       style={{
         background: `radial-gradient(circle at center, ${meta.glow}, transparent 70%)`,
-        borderColor: rarity.color,
+        borderColor: meta.color,
       }}
     >
       {!imgError ? (
@@ -1344,7 +1362,7 @@ function MiniCardImage({ card }: { card: Card }) {
           loading="lazy"
         />
       ) : (
-        <span>{card.emoji}</span>
+        <span>{meta.icon}</span>
       )}
     </div>
   );
@@ -1404,7 +1422,6 @@ const CardItem = memo(function CardItem({
 }) {
   const s = STRINGS[lang];
   const meta = CATEGORY_META[card.category];
-  const rarity = RARITY_META[card.rarity];
   const has = count > 0;
   const duplicates = Math.max(0, count - 1);
   const [imgError, setImgError] = useState(false);
@@ -1435,10 +1452,10 @@ const CardItem = memo(function CardItem({
           : "rgba(255,255,255,0.02)",
       }}
     >
-      {/* Rarity stripe */}
+      {/* Category stripe */}
       <div
         className="absolute top-0 left-0 right-0 h-1"
-        style={{ backgroundColor: rarity.color, opacity: has ? 1 : 0.3 }}
+        style={{ backgroundColor: meta.color, opacity: has ? 1 : 0.3 }}
       />
 
       {/* Card body */}
@@ -1469,7 +1486,7 @@ const CardItem = memo(function CardItem({
               loading="lazy"
             />
           ) : (
-            <span>{card.emoji}</span>
+            <span>{meta.icon}</span>
           )}
           {!has && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/40">
@@ -1488,12 +1505,12 @@ const CardItem = memo(function CardItem({
           {card.name}
         </h3>
 
-        {/* Rarity + category */}
-        <div className="flex items-center justify-between mb-2.5">
-          <span className="text-[10px] font-semibold uppercase tracking-wide" style={{ color: rarity.color }}>
-            {lang === "pt" ? rarity.labelPt : rarity.label}
+        {/* Category + hero that uses the equipment */}
+        <div className="mb-2.5 leading-tight">
+          <span className="block text-[10px] font-semibold uppercase tracking-wide" style={{ color: meta.color }}>
+            {lang === "pt" ? meta.shortPt : meta.short}
           </span>
-          <span className="text-[10px] text-white/40">{lang === "pt" ? meta.shortPt : meta.short}</span>
+          <span className="block text-[10px] text-white/40 min-h-[1.25em]">{card.hero}</span>
         </div>
 
         {/* Expand button */}
@@ -1583,19 +1600,3 @@ const CardItem = memo(function CardItem({
     </div>
   );
 });
-
-function DropletIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor">
-      <path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z" />
-    </svg>
-  );
-}
-
-function MoonIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor">
-      <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
-    </svg>
-  );
-}

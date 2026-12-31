@@ -6,13 +6,13 @@
 
 **Live:** [clash-cards-tracker.vercel.app](https://clash-cards-tracker.vercel.app/)
 
-Aplicação web em React + TypeScript para acompanhar sua coleção de cartas do evento **Clash of Cards** (Clashiversary, Clash of Clans, agosto/2026). Busque, filtre e marque as cartas que você já tem — tudo salvo localmente no navegador, sem backend.
+Aplicação web em React + TypeScript para acompanhar sua coleção de cartas do evento **Clash of Cards** Temporada 2 (Clash of Clans, 1 a 31 de janeiro de 2027). Busque, filtre e marque as cartas que você já tem — tudo salvo localmente no navegador, sem backend.
 
 ## Visão Geral
-- Grade com as 60 cartas oficiais do evento (Elixir, Elixir Negro, Base do Construtor e Super Tropas), com ícones reais resolvidos via API do Fandom Wiki.
-- Alternância de idioma (EN/PT) no header — nomes de tropas ficam em inglês (como no jogo), o resto da interface traduz.
+- Grade com as 61 cartas do evento (24 Equipamentos Comuns, 19 Equipamentos Épicos, 12 Mascotes e 6 Heróis), com ícones reais resolvidos via API do Fandom Wiki.
+- Alternância de idioma (EN/PT) no header — nomes das cartas ficam em inglês (como no jogo), o resto da interface traduz.
 - Clique em qualquer parte de uma carta para marcá-la como coletada; use +/- para registrar duplicatas.
-- Progresso geral, progresso por categoria e marcos de recompensa (10/20/30/40/50/60 cartas), espelhando os números oficiais do evento.
+- Progresso geral, progresso por categoria e marcos de recompensa (10/20/30/40/50/61 cartas), espelhando os números do evento.
 - Compartilhe sua coleção via link (estado codificado na URL, sem servidor).
 
 ## Funcionalidades
@@ -65,7 +65,7 @@ npm run test
 │  ├─ main.tsx                # Bootstrap da aplicação
 │  ├─ index.css                # Tailwind + estilos globais
 │  ├─ data/
-│  │  └─ cards.ts             # As 60 cartas, metadados de categoria/raridade e recompensas
+│  │  └─ cards.ts             # As 61 cartas, metadados de categoria e recompensas
 │  └─ vite-env.d.ts
 ├─ tailwind.config.js
 ├─ postcss.config.js
@@ -79,7 +79,7 @@ npm run test
 - `preview`: sobe um servidor para pré-visualizar o build
 - `lint`: executa o ESLint
 - `typecheck`: roda o `tsc --noEmit`
-- `test`: roda os testes (Vitest) — hoje cobre a integridade do roster de 60 cartas
+- `test`: roda os testes (Vitest) — hoje cobre a integridade do roster de 61 cartas
 
 ## Aviso
 Projeto feito por fã, sem afiliação com a Supercell. Clash of Clans é marca registrada da Supercell. Ícones das cartas vêm do [Clash of Clans Wiki](https://clashofclans.fandom.com/wiki/Clash_of_Cards) (Fandom).

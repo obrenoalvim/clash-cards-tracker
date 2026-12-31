@@ -1,7 +1,7 @@
 {
   "name": "Clash of Clans Tracker",
   "short_name": "CoC Tracker",
-  "description": "Track your Clash of Clans card collection for the Clashiversary event.",
+  "description": "Track your Clash of Clans card collection for Clash of Cards Season 2.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0a0a12",

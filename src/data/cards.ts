@@ -1,189 +1,122 @@
-export type CardCategory = "elixir" | "dark-elixir" | "builder-base" | "super-troop";
+export type CardCategory = "common-equipment" | "epic-equipment" | "pet" | "hero";
 
 export interface Card {
   id: string;
   name: string;
   category: CardCategory;
-  rarity: "common" | "rare" | "epic" | "legendary";
+  hero?: string;
   description: string;
   descriptionPt: string;
-  emoji: string;
   wikiUrl: string;
   imageUrl: string;
 }
 
-const WIKI_BASE = "https://clashofclans.fandom.com/wiki";
-
 function wiki(page: string): string {
-  return `${WIKI_BASE}/${page.replace(/ /g, "_")}`;
+  return `https://clashofclans.fandom.com/wiki/${page.replace(/ /g, "_")}`;
+}
+
+function icon(path: string): string {
+  return `https://static.wikia.nocookie.net/clashofclans/images/${path}/revision/latest/scale-to-width-down/240`;
 }
 
 export const CATEGORY_META: Record<
   CardCategory,
-  {
-    label: string;
-    labelPt: string;
-    short: string;
-    shortPt: string;
-    color: string;
-    glow: string;
-    ring: string;
-    bg: string;
-    text: string;
-    icon: string;
-  }
+  { short: string; shortPt: string; color: string; glow: string; icon: string }
 > = {
-  elixir: {
-    label: "Elixir Cards",
-    labelPt: "Cartas de Elixir",
-    short: "Elixir",
-    shortPt: "Elixir",
-    color: "#E0287E",
-    glow: "rgba(224, 40, 126, 0.45)",
-    ring: "ring-pink-500/40",
-    bg: "from-pink-500/20 to-pink-600/5",
-    text: "text-pink-400",
-    icon: "💧",
-  },
-  "dark-elixir": {
-    label: "Dark Elixir Cards",
-    labelPt: "Cartas de Elixir Negro",
-    short: "Dark Elixir",
-    shortPt: "Elixir Negro",
-    color: "#8B2BE2",
-    glow: "rgba(139, 43, 226, 0.45)",
-    ring: "ring-purple-500/40",
-    bg: "from-purple-600/20 to-purple-700/5",
-    text: "text-purple-400",
-    icon: "🌑",
-  },
-  "builder-base": {
-    label: "Builder Base Cards",
-    labelPt: "Cartas da Base do Construtor",
-    short: "Builder Base",
-    shortPt: "Base do Construtor",
-    color: "#F5A623",
-    glow: "rgba(245, 166, 35, 0.45)",
-    ring: "ring-amber-500/40",
-    bg: "from-amber-500/20 to-orange-600/5",
-    text: "text-amber-400",
-    icon: "🔨",
-  },
-  "super-troop": {
-    label: "Super Troop Cards",
-    labelPt: "Cartas de Super Tropa",
-    short: "Super Troop",
-    shortPt: "Super Tropa",
-    color: "#00C2FF",
-    glow: "rgba(0, 194, 255, 0.45)",
-    ring: "ring-cyan-500/40",
-    bg: "from-cyan-500/20 to-blue-600/5",
-    text: "text-cyan-400",
-    icon: "⚡",
-  },
-};
-
-export const RARITY_META: Record<
-  Card["rarity"],
-  { label: string; labelPt: string; color: string; border: string; gem: string }
-> = {
-  common: { label: "Common", labelPt: "Comum", color: "#B0B7C3", border: "border-slate-400/50", gem: "🪙" },
-  rare: { label: "Rare", labelPt: "Raro", color: "#3B82F6", border: "border-blue-400/60", gem: "🔷" },
-  epic: { label: "Epic", labelPt: "Épico", color: "#A855F7", border: "border-fuchsia-400/60", gem: "💜" },
-  legendary: { label: "Legendary", labelPt: "Lendário", color: "#F59E0B", border: "border-amber-400/70", gem: "👑" },
+  "common-equipment": { short: "Common Equipment", shortPt: "Equipamento Comum", color: "#38A3F1", glow: "rgba(56, 163, 241, 0.45)", icon: "🛡️" },
+  "epic-equipment": { short: "Epic Equipment", shortPt: "Equipamento Épico", color: "#B45CF5", glow: "rgba(180, 92, 245, 0.45)", icon: "🔮" },
+  pet: { short: "Pets", shortPt: "Mascotes", color: "#2FC47C", glow: "rgba(47, 196, 124, 0.45)", icon: "🐾" },
+  hero: { short: "Heroes", shortPt: "Heróis", color: "#F5A623", glow: "rgba(245, 166, 35, 0.45)", icon: "👑" },
 };
 
 export const CARDS: Card[] = [
-  // --- ELIXIR CARDS (19) ---
-  { id: "barbarian", name: "Barbarian", category: "elixir", rarity: "common", description: "A fearless melee fighter with a mighty sword and an even mightier mustache.", descriptionPt: "Um guerreiro corpo a corpo destemido, com uma espada poderosa e um bigode ainda mais poderoso.", emoji: "🗡️", wikiUrl: wiki("Barbarian"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/8/87/Avatar_Barbarian.png/revision/latest?cb=20170525070200" },
-  { id: "archer", name: "Archer", category: "elixir", rarity: "common", description: "A ranged attacker who fires arrows with deadly precision from afar.", descriptionPt: "Atacante à distância que dispara flechas com precisão mortal.", emoji: "🏹", wikiUrl: wiki("Archer"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/6/68/Avatar_Archer.png/revision/latest?cb=20200913014217" },
-  { id: "giant", name: "Giant", category: "elixir", rarity: "rare", description: "A massive warrior who only cares about one thing: destroying defenses.", descriptionPt: "Guerreiro gigante que só liga pra uma coisa: destruir defesas.", emoji: "🗿", wikiUrl: wiki("Giant"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/7/7d/Avatar_Giant.png/revision/latest?cb=20170525070402" },
-  { id: "goblin", name: "Goblin", category: "elixir", rarity: "common", description: "Fast, greedy, and obsessed with resources. Will target loot above all else.", descriptionPt: "Rápido, ganancioso e obcecado por recursos. Vai atrás do saque acima de tudo.", emoji: "👺", wikiUrl: wiki("Goblin"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/6/68/Avatar_Goblin.png/revision/latest?cb=20200913195137" },
-  { id: "wall-breaker", name: "Wall Breaker", category: "elixir", rarity: "common", description: "A skeleton with a bomb, dedicated to blowing up walls and nothing else.", descriptionPt: "Um esqueleto com uma bomba, dedicado a explodir muralhas e nada mais.", emoji: "💣", wikiUrl: wiki("Wall Breaker"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/3/36/Avatar_Wall_Breaker.png/revision/latest?cb=20200913015114" },
-  { id: "balloon", name: "Balloon", category: "elixir", rarity: "rare", description: "A floating bomb delivery system that targets only buildings from the sky.", descriptionPt: "Um sistema de entrega de bombas flutuante que ataca só construções, direto do céu.", emoji: "🎈", wikiUrl: wiki("Balloon"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/8/80/Avatar_Balloon.png/revision/latest?cb=20170525070200" },
-  { id: "wizard", name: "Wizard", category: "elixir", rarity: "rare", description: "A master of fireballs who deals devastating splash damage from range.", descriptionPt: "Mestre das bolas de fogo, causa dano em área devastador à distância.", emoji: "🔥", wikiUrl: wiki("Wizard"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/9/97/Avatar_Wizard.png/revision/latest?cb=20200913195243" },
-  { id: "healer", name: "Healer", category: "elixir", rarity: "rare", description: "A gentle angel who keeps your troops alive with her healing touch.", descriptionPt: "Uma anja gentil que mantém suas tropas vivas com seu toque curativo.", emoji: "✨", wikiUrl: wiki("Healer"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/9/9c/Avatar_Healer.png/revision/latest?cb=20170525070403" },
-  { id: "dragon", name: "Dragon", category: "elixir", rarity: "epic", description: "A flying beast that rains fire upon ground and air targets alike.", descriptionPt: "Uma besta voadora que chove fogo sobre alvos terrestres e aéreos.", emoji: "🐉", wikiUrl: wiki("Dragon"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/9/9c/Avatar_Dragon.png/revision/latest?cb=20200913195335" },
-  { id: "pekka", name: "P.E.K.K.A", category: "elixir", rarity: "epic", description: "A heavily armored mechanical warrior with devastating melee power.", descriptionPt: "Guerreira mecânica pesadamente blindada, com poder de combate corpo a corpo devastador.", emoji: "🤖", wikiUrl: wiki("P.E.K.K.A"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/1/1a/Avatar_P.E.K.K.A.png/revision/latest?cb=20170525070542" },
-  { id: "baby-dragon", name: "Baby Dragon", category: "elixir", rarity: "rare", description: "A young dragon that enforces its territory with fiery splash attacks.", descriptionPt: "Um dragão jovem que defende seu território com ataques de fogo em área.", emoji: "🐲", wikiUrl: wiki("Baby Dragon"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/7/7a/Avatar_Baby_Dragon.png/revision/latest?cb=20200913014509" },
-  { id: "miner", name: "Miner", category: "elixir", rarity: "epic", description: "A digger who tunnels underground to appear anywhere on the battlefield.", descriptionPt: "Um escavador que cava túneis pra aparecer em qualquer lugar do campo de batalha.", emoji: "⛏️", wikiUrl: wiki("Miner"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/7/7a/Avatar_Miner.png/revision/latest?cb=20170525070405" },
-  { id: "electro-dragon", name: "Electro Dragon", category: "elixir", rarity: "epic", description: "A dragon that chains lightning between multiple targets with each strike.", descriptionPt: "Um dragão que encadeia raios entre vários alvos a cada ataque.", emoji: "⚡", wikiUrl: wiki("Electro Dragon"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/9/97/Avatar_Electro_Dragon.png/revision/latest?cb=20200910094107" },
-  { id: "yeti", name: "Yeti", category: "elixir", rarity: "epic", description: "A frosty giant that deploys Yetimites when damaged, overwhelming defenses.", descriptionPt: "Um gigante gélido que libera Yetimites ao ser danificado, sobrecarregando as defesas.", emoji: "🦍", wikiUrl: wiki("Yeti"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/b/be/Avatar_Yeti.png/revision/latest?cb=20200913074419" },
-  { id: "dragon-rider", name: "Dragon Rider", category: "elixir", rarity: "legendary", description: "A fearless rider atop a dragon, targeting defenses with relentless fury.", descriptionPt: "Uma cavaleira destemida montada em um dragão, atacando defesas com fúria implacável.", emoji: "🏇", wikiUrl: wiki("Dragon Rider"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/5/50/Avatar_Dragon_Rider.png/revision/latest?cb=20210618061045" },
-  { id: "electro-titan", name: "Electro Titan", category: "elixir", rarity: "legendary", description: "A towering titan crackling with energy, damaging all who dare approach.", descriptionPt: "Um titã gigantesco crepitando de energia, que dana qualquer um que ouse se aproximar.", emoji: "⚡", wikiUrl: wiki("Electro Titan"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/6/67/Avatar_Electro_Titan.png/revision/latest?cb=20221010075230" },
-  { id: "root-rider", name: "Root Rider", category: "elixir", rarity: "legendary", description: "A mystical warrior who roots through walls to reach her targets directly.", descriptionPt: "Uma guerreira mística que atravessa muralhas com raízes pra chegar direto aos alvos.", emoji: "🌳", wikiUrl: wiki("Root Rider"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/0/0b/Avatar_Root_Rider.png/revision/latest?cb=20231213214829" },
-  { id: "thrower", name: "Thrower", category: "elixir", rarity: "epic", description: "A ranged attacker who hurls boulders at defenses with immense force.", descriptionPt: "Atacante à distância que arremessa pedregulhos contra defesas com força imensa.", emoji: "🪨", wikiUrl: wiki("Thrower"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/d/da/Avatar_Thrower.png/revision/latest?cb=20241123132731" },
-  { id: "meteor-golem", name: "Meteor Golem", category: "elixir", rarity: "legendary", description: "A colossal boulder beast that rains meteors from above and splits into smaller golems when destroyed.", descriptionPt: "Uma besta colossal de pedra que chove meteoros do céu e se divide em golens menores ao ser destruída.", emoji: "☄️", wikiUrl: wiki("Meteor Golem"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/2/21/Meteor_Golem_info.png/revision/latest?cb=20251116093652" },
+  // --- COMMON EQUIPMENT (24) ---
+  { id: "barbarian-puppet", name: "Barbarian Puppet", category: "common-equipment", hero: "Barbarian King", description: "Summons a pack of raged Barbarians.", descriptionPt: "Invoca um bando de Bárbaros enfurecidos.", wikiUrl: wiki("Barbarian Puppet"), imageUrl: icon("9/96/Barbarian_Puppet.png") },
+  { id: "rage-vial", name: "Rage Vial", category: "common-equipment", hero: "Barbarian King", description: "Casts Rage on the Barbarian King.", descriptionPt: "Lança Fúria no Rei Bárbaro.", wikiUrl: wiki("Rage Vial"), imageUrl: icon("8/89/Rage_Vial.png") },
+  { id: "earthquake-boots", name: "Earthquake Boots", category: "common-equipment", hero: "Barbarian King", description: "Causes a powerful earthquake that destroys Walls and damages buildings.", descriptionPt: "Causa um terremoto poderoso que destrói Muros e danifica construções.", wikiUrl: wiki("Earthquake Boots"), imageUrl: icon("4/4b/Earthquake_Boots.png") },
+  { id: "vampstache", name: "Vampstache", category: "common-equipment", hero: "Barbarian King", description: "Every time the Barbarian King attacks, he heals himself.", descriptionPt: "O Rei Bárbaro se cura a cada ataque.", wikiUrl: wiki("Vampstache"), imageUrl: icon("6/6d/Vampstache.png") },
+  { id: "archer-puppet", name: "Archer Puppet", category: "common-equipment", hero: "Archer Queen", description: "Summons a gang of invisible Archers.", descriptionPt: "Invoca um grupo de Arqueiras invisíveis.", wikiUrl: wiki("Archer Puppet"), imageUrl: icon("d/d4/Archer_Puppet.png") },
+  { id: "invisibility-vial", name: "Invisibility Vial", category: "common-equipment", hero: "Archer Queen", description: "Turns the Queen invisible and gives her stronger attacks.", descriptionPt: "Deixa a Rainha invisível e com ataques mais fortes.", wikiUrl: wiki("Invisibility Vial"), imageUrl: icon("0/08/Invisibility_Vial.png") },
+  { id: "giant-arrow", name: "Giant Arrow", category: "common-equipment", hero: "Archer Queen", description: "Shoots a giant piercing arrow that crosses the entire village.", descriptionPt: "Dispara uma flecha gigante e perfurante que atravessa a vila inteira.", wikiUrl: wiki("Giant Arrow"), imageUrl: icon("b/bb/Giant_Arrow.png") },
+  { id: "healer-puppet", name: "Healer Puppet", category: "common-equipment", hero: "Archer Queen", description: "Summons a flock of Healers.", descriptionPt: "Invoca um grupo de Curadoras.", wikiUrl: wiki("Healer Puppet"), imageUrl: icon("d/dd/Healer_Puppet.png") },
+  { id: "henchmen-puppet", name: "Henchmen Puppet", category: "common-equipment", hero: "Minion Prince", description: "Summons flying bodyguards to support the Minion Prince.", descriptionPt: "Invoca guarda-costas voadores para apoiar o Príncipe Servo.", wikiUrl: wiki("Henchmen Puppet"), imageUrl: icon("d/dc/Henchmen_Puppet.png") },
+  { id: "dark-orb", name: "Dark Orb", category: "common-equipment", hero: "Minion Prince", description: "Damages and slows down everything it touches.", descriptionPt: "Causa dano e lentidão em tudo o que toca.", wikiUrl: wiki("Dark Orb"), imageUrl: icon("c/cc/Dark_Orb.png") },
+  { id: "metal-pants", name: "Metal Pants", category: "common-equipment", hero: "Minion Prince", description: "Creates a barrier that temporarily blocks almost all damage.", descriptionPt: "Cria uma barreira que bloqueia quase todo o dano por um tempo.", wikiUrl: wiki("Metal Pants"), imageUrl: icon("0/04/Metal_Pants.png") },
+  { id: "noble-iron", name: "Noble Iron", category: "common-equipment", hero: "Minion Prince", description: "Increases the speed, range, and power of the Prince's first few attacks.", descriptionPt: "Aumenta a velocidade, o alcance e a força dos primeiros ataques do Príncipe.", wikiUrl: wiki("Noble Iron"), imageUrl: icon("4/4b/Noble_Iron.png") },
+  { id: "eternal-tome", name: "Eternal Tome", category: "common-equipment", hero: "Grand Warden", description: "The Grand Warden and nearby friendly units become immune to damage.", descriptionPt: "O Grande Guardião e as unidades aliadas próximas ficam imunes a dano.", wikiUrl: wiki("Eternal Tome"), imageUrl: icon("2/29/Eternal_Tome.png") },
+  { id: "life-gem", name: "Life Gem", category: "common-equipment", hero: "Grand Warden", description: "Nearby friendly units gain extra hitpoints.", descriptionPt: "Unidades aliadas próximas ganham pontos de vida extras.", wikiUrl: wiki("Life Gem"), imageUrl: icon("f/fe/Life_Gem.png") },
+  { id: "rage-gem", name: "Rage Gem", category: "common-equipment", hero: "Grand Warden", description: "Nearby friendly units do extra damage.", descriptionPt: "Unidades aliadas próximas causam dano extra.", wikiUrl: wiki("Rage Gem"), imageUrl: icon("8/8f/Rage_Gem.png") },
+  { id: "healing-tome", name: "Healing Tome", category: "common-equipment", hero: "Grand Warden", description: "Heals the Grand Warden and all nearby friendly units.", descriptionPt: "Cura o Grande Guardião e todas as unidades aliadas próximas.", wikiUrl: wiki("Healing Tome"), imageUrl: icon("5/5e/Healing_Tome.png") },
+  { id: "royal-gem", name: "Royal Gem", category: "common-equipment", hero: "Royal Champion", description: "Heals the Royal Champion by an extra large amount.", descriptionPt: "Cura uma grande quantidade de vida da Campeã Real.", wikiUrl: wiki("Royal Gem"), imageUrl: icon("b/b9/Royal_Gem.png") },
+  { id: "seeking-shield", name: "Seeking Shield", category: "common-equipment", hero: "Royal Champion", description: "Throws her shield, which bounces between defenses and deals damage.", descriptionPt: "Arremessa o escudo, que quica entre as defesas e causa dano.", wikiUrl: wiki("Seeking Shield"), imageUrl: icon("3/36/Seeking_Shield.png") },
+  { id: "hog-rider-puppet", name: "Hog Rider Puppet", category: "common-equipment", hero: "Royal Champion", description: "Summons a stampede of Hog Riders.", descriptionPt: "Invoca uma debandada de Corredores.", wikiUrl: wiki("Hog Rider Puppet"), imageUrl: icon("3/32/Hog_Rider_Puppet.png") },
+  { id: "haste-vial", name: "Haste Vial", category: "common-equipment", hero: "Royal Champion", description: "Casts Haste on the Royal Champion.", descriptionPt: "Lança Aceleração na Campeã Real.", wikiUrl: wiki("Haste Vial"), imageUrl: icon("b/b1/Haste_Vial.png") },
+  { id: "fire-heart", name: "Fire Heart", category: "common-equipment", hero: "Dragon Duke", description: "Slowly regenerates health and bursts into flames when the Dragon Duke falls.", descriptionPt: "Regenera vida aos poucos e explode em chamas quando o Duque Dragão cai.", wikiUrl: wiki("Fire Heart"), imageUrl: icon("8/86/Fire_Heart.png") },
+  { id: "flame-blower", name: "Flame Blower", category: "common-equipment", hero: "Dragon Duke", description: "Blows scorching fire that damages enemies and buildings.", descriptionPt: "Sopra um fogo escaldante que causa dano em inimigos e construções.", wikiUrl: wiki("Flame Blower"), imageUrl: icon("8/89/Flame_Blower.png") },
+  { id: "stun-blaster", name: "Stun Blaster", category: "common-equipment", hero: "Dragon Duke", description: "Blasts a shockwave that stuns and damages nearby enemies and buildings.", descriptionPt: "Dispara uma onda de choque que atordoa e causa dano em inimigos e construções próximos.", wikiUrl: wiki("Stun Blaster"), imageUrl: icon("3/34/Stun_Blaster.png") },
+  { id: "electro-fangs", name: "Electro Fangs", category: "common-equipment", hero: "Dragon Duke", description: "The Dragon Duke's attacks chain lightning to targets near the one he hits.", descriptionPt: "Os ataques do Duque Dragão soltam raios em cadeia nos alvos próximos ao atingido.", wikiUrl: wiki("Electro Fangs"), imageUrl: icon("2/2c/Electro_Fangs.png") },
 
-  // --- DARK ELIXIR CARDS (13) ---
-  { id: "minion", name: "Minion", category: "dark-elixir", rarity: "common", description: "A small flying imp that throws dark projectiles from the safety of the sky.", descriptionPt: "Um pequeno demônio voador que arremessa projéteis sombrios com segurança, lá do alto.", emoji: "👿", wikiUrl: wiki("Minion"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/3/3b/Avatar_Minion.png/revision/latest?cb=20170525070405" },
-  { id: "hog-rider", name: "Hog Rider", category: "dark-elixir", rarity: "rare", description: "A man who rides a hog and leaps over walls to destroy defenses. HOG RIDER!", descriptionPt: "Um homem que monta um javali e pula muralhas pra destruir defesas. HOG RIDER!", emoji: "🐗", wikiUrl: wiki("Hog Rider"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/e/e9/Avatar_Hog_Rider.png/revision/latest?cb=20200913195505" },
-  { id: "valkyrie", name: "Valkyrie", category: "dark-elixir", rarity: "rare", description: "A fierce warrior who spins her axe, dealing splash damage to all around her.", descriptionPt: "Uma guerreira feroz que gira seu machado, causando dano em área ao redor dela.", emoji: "🪓", wikiUrl: wiki("Valkyrie"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/3/31/Avatar_Valkyrie.png/revision/latest?cb=20170525070543" },
-  { id: "golem-de", name: "Golem", category: "dark-elixir", rarity: "epic", description: "A rock behemoth that splits into two Golemites upon death, soaking up damage.", descriptionPt: "Um behemoth de pedra que se divide em dois Golemitos ao morrer, absorvendo muito dano.", emoji: "🪨", wikiUrl: wiki("Golem"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/4/44/Avatar_Golem.png/revision/latest?cb=20170525070403" },
-  { id: "witch", name: "Witch", category: "dark-elixir", rarity: "epic", description: "A sorceress who raises skeletons from the dead to fight alongside her.", descriptionPt: "Uma feiticeira que ressuscita esqueletos pra lutar ao seu lado.", emoji: "🧙‍♀️", wikiUrl: wiki("Witch"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/9/90/Avatar_Witch.png/revision/latest?cb=20170525070544" },
-  { id: "lava-hound", name: "Lava Hound", category: "dark-elixir", rarity: "epic", description: "A fiery flying beast that bursts into Lava Pups when destroyed.", descriptionPt: "Uma besta voadora flamejante que explode em Filhotes de Lava ao ser destruída.", emoji: "🌋", wikiUrl: wiki("Lava Hound"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/1/1b/Avatar_Lava_Hound.png/revision/latest?cb=20200913195616" },
-  { id: "bowler", name: "Bowler", category: "dark-elixir", rarity: "rare", description: "A big guy who hurls boulders that bounce through multiple targets.", descriptionPt: "Um sujeito enorme que arremessa pedregulhos que quicam por vários alvos.", emoji: "🎳", wikiUrl: wiki("Bowler"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/2/24/Avatar_Bowler.png/revision/latest?cb=20170525070202" },
-  { id: "ice-golem", name: "Ice Golem", category: "dark-elixir", rarity: "rare", description: "A frosty tank that freezes nearby enemies when it shatters.", descriptionPt: "Um tanque gélido que congela inimigos próximos ao se despedaçar.", emoji: "🧊", wikiUrl: wiki("Ice Golem"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/7/79/Avatar_Ice_Golem.png/revision/latest?cb=20200913014329" },
-  { id: "headhunter", name: "Headhunter", category: "dark-elixir", rarity: "epic", description: "A deadly assassin who throws poison blades and targets heroes first.", descriptionPt: "Uma assassina mortal que arremessa lâminas envenenadas e ataca heróis primeiro.", emoji: "🎯", wikiUrl: wiki("Headhunter"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/8/80/Avatar_Headhunter.png/revision/latest?cb=20200913074511" },
-  { id: "apprentice-warden", name: "Apprentice Warden", category: "dark-elixir", rarity: "epic", description: "A young warden-in-training who grants a life aura to nearby troops.", descriptionPt: "Um jovem guardião em treinamento que concede uma aura de vida às tropas próximas.", emoji: "🧝", wikiUrl: wiki("Apprentice Warden"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/8/8b/Avatar_Apprentice_Warden.png/revision/latest?cb=20230613002759" },
-  { id: "druid", name: "Druid", category: "dark-elixir", rarity: "epic", description: "A nature wielder who heals allies and transforms into a bear in battle.", descriptionPt: "Um mestre da natureza que cura aliados e se transforma em urso na batalha.", emoji: "🐻", wikiUrl: wiki("Druid"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/4/43/Avatar_Druid.png/revision/latest?cb=20241003084537" },
-  { id: "furnace", name: "Furnace", category: "dark-elixir", rarity: "rare", description: "A living forge that spews fire spirits at any enemy foolish enough to approach.", descriptionPt: "Uma forja viva que expele espíritos de fogo contra quem tiver a ousadia de se aproximar.", emoji: "🔥", wikiUrl: wiki("Furnace"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/e/e0/Avatar_Furnace.png/revision/latest?cb=20251117221817" },
-  { id: "ruin-witch", name: "Ruin Witch", category: "dark-elixir", rarity: "legendary", description: "An ancient witch who commands the ruins themselves to crush her enemies.", descriptionPt: "Uma bruxa ancestral que comanda as próprias ruínas pra esmagar seus inimigos.", emoji: "💀", wikiUrl: wiki("Ruin Witch"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/2/23/Ruin_Witch_info.png/revision/latest?cb=20260614153137" },
+  // --- EPIC EQUIPMENT (19) ---
+  { id: "giant-gauntlet", name: "Giant Gauntlet", category: "epic-equipment", hero: "Barbarian King", description: "The Barbarian King becomes gigantic, dealing area damage and taking less damage.", descriptionPt: "O Rei Bárbaro fica gigante, causa dano em área e recebe menos dano.", wikiUrl: wiki("Giant Gauntlet"), imageUrl: icon("2/27/Giant_Gauntlet.png") },
+  { id: "spiky-ball", name: "Spiky Ball", category: "epic-equipment", hero: "Barbarian King", description: "Shoots a Spiky Ball that bounces between buildings.", descriptionPt: "Dispara uma bola de espinhos que quica entre construções.", wikiUrl: wiki("Spiky Ball"), imageUrl: icon("d/d9/Spiky_Ball.png") },
+  { id: "snake-bracelet", name: "Snake Bracelet", category: "epic-equipment", hero: "Barbarian King", description: "Summons snakes that fight by the King's side when he takes damage.", descriptionPt: "Invoca cobras que lutam ao lado do Rei quando ele recebe dano.", wikiUrl: wiki("Snake Bracelet"), imageUrl: icon("5/56/Snake_Bracelet.png") },
+  { id: "stick-horse", name: "Stick Horse", category: "epic-equipment", hero: "Barbarian King", description: "Gallops over Walls with extra movement and attack speed after being deployed.", descriptionPt: "Galopa por cima dos Muros, com mais velocidade de movimento e ataque ao entrar em batalha.", wikiUrl: wiki("Stick Horse"), imageUrl: icon("c/c7/Stick_Horse.png") },
+  { id: "frozen-arrow", name: "Frozen Arrow", category: "epic-equipment", hero: "Archer Queen", description: "Icy arrows slow down the targets they hit.", descriptionPt: "Flechas de gelo deixam mais lentos os alvos atingidos.", wikiUrl: wiki("Frozen Arrow"), imageUrl: icon("2/23/Frozen_Arrow.png") },
+  { id: "magic-mirror", name: "Magic Mirror", category: "epic-equipment", hero: "Archer Queen", description: "Summons clones of the Archer Queen.", descriptionPt: "Invoca clones da Rainha Arqueira.", wikiUrl: wiki("Magic Mirror"), imageUrl: icon("1/1d/Magic_Mirror.png") },
+  { id: "action-figure", name: "Action Figure", category: "epic-equipment", hero: "Archer Queen", description: "Summons Giant Giant to fight by the Archer Queen's side.", descriptionPt: "Invoca o Gigante Gigantesco para lutar ao lado da Rainha Arqueira.", wikiUrl: wiki("Action Figure"), imageUrl: icon("7/70/Action_Figure.png") },
+  { id: "monolith-arrow", name: "Monolith Arrow", category: "epic-equipment", hero: "Archer Queen", description: "Adds extra damage that decreases when too many units are deployed.", descriptionPt: "Adiciona dano extra, que diminui quando há unidades demais em campo.", wikiUrl: wiki("Monolith Arrow"), imageUrl: icon("3/3b/Monolith_Arrow.png") },
+  { id: "dark-crown", name: "Dark Crown", category: "epic-equipment", hero: "Minion Prince", description: "Boosts health and damage up to 3 times as allies are defeated.", descriptionPt: "Aumenta a vida e o dano até 3 vezes conforme aliados são derrotados.", wikiUrl: wiki("Dark Crown"), imageUrl: icon("7/7e/Dark_Crown.png") },
+  { id: "meteor-staff", name: "Meteor Staff", category: "epic-equipment", hero: "Minion Prince", description: "Summons meteors that repeatedly strike the nearest defense.", descriptionPt: "Invoca meteoros que atingem várias vezes a defesa mais próxima.", wikiUrl: wiki("Meteor Staff"), imageUrl: icon("0/07/Meteor_Staff.png") },
+  { id: "portal-pendant", name: "Portal Pendant", category: "epic-equipment", hero: "Minion Prince", description: "Pulls the Prince and nearby units back, ready to be deployed elsewhere with extra health and Haste.", descriptionPt: "Traz o Príncipe e as unidades próximas de volta, para entrar em outro ponto com mais vida e Aceleração.", wikiUrl: wiki("Portal Pendant"), imageUrl: icon("c/cc/Portal_Pendant.png") },
+  { id: "fireball", name: "Fireball", category: "epic-equipment", hero: "Grand Warden", description: "Throws a giant exploding fireball at the closest defense.", descriptionPt: "Lança uma bola de fogo gigante e explosiva na defesa mais próxima.", wikiUrl: wiki("Fireball"), imageUrl: icon("4/49/Fireball_Equipment.png") },
+  { id: "lavaloon-puppet", name: "Lavaloon Puppet", category: "epic-equipment", hero: "Grand Warden", description: "Summons spooky Lavaloons.", descriptionPt: "Invoca Lavalões assustadores.", wikiUrl: wiki("Lavaloon Puppet"), imageUrl: icon("b/b6/Lavaloon_Puppet.png") },
+  { id: "heroic-torch", name: "Heroic Torch", category: "epic-equipment", hero: "Grand Warden", description: "Nearby troops walk through Walls, move faster, and take less damage.", descriptionPt: "Tropas próximas atravessam Muros, andam mais rápido e recebem menos dano.", wikiUrl: wiki("Heroic Torch"), imageUrl: icon("8/8a/Heroic_Torch.png") },
+  { id: "rocket-spear", name: "Rocket Spear", category: "epic-equipment", hero: "Royal Champion", description: "Her next few spear throws are stronger and longer-ranged.", descriptionPt: "Os próximos arremessos de lança ficam mais fortes e com mais alcance.", wikiUrl: wiki("Rocket Spear"), imageUrl: icon("0/00/Rocket_Spear.png") },
+  { id: "electro-boots", name: "Electro Boots", category: "epic-equipment", hero: "Royal Champion", description: "Periodically damages everything around the Royal Champion.", descriptionPt: "Causa dano periódico em tudo ao redor da Campeã Real.", wikiUrl: wiki("Electro Boots"), imageUrl: icon("e/ed/Electro_Boots.png") },
+  { id: "frost-flake", name: "Frost Flake", category: "epic-equipment", hero: "Royal Champion", description: "Flings flakes at the closest defenses to freeze them.", descriptionPt: "Arremessa flocos nas defesas mais próximas para congelá-las.", wikiUrl: wiki("Frost Flake"), imageUrl: icon("4/4c/Frost_Flake.png") },
+  { id: "rocket-backpack", name: "Rocket Backpack", category: "epic-equipment", hero: "Dragon Duke", description: "Dashes across the center of the village breathing fire and avoiding attacks.", descriptionPt: "Dispara pelo centro da vila soprando fogo e escapando dos ataques.", wikiUrl: wiki("Rocket Backpack"), imageUrl: icon("8/8f/Rocket_Backpack.png") },
+  { id: "revenge-deck", name: "Revenge Deck", category: "epic-equipment", hero: "Dragon Duke", description: "Defenders who strike the Dragon Duke are dealt a painful hand.", descriptionPt: "Quem ataca o Duque Dragão recebe uma mão de cartas dolorosa.", wikiUrl: wiki("Revenge Deck"), imageUrl: icon("9/96/Revenge_Deck.png") },
 
-  // --- BUILDER BASE CARDS (11) ---
-  { id: "raged-barbarian", name: "Raged Barbarian", category: "builder-base", rarity: "common", description: "A barbarian fueled by rage, hitting harder and faster than his normal cousin.", descriptionPt: "Um bárbaro movido pela fúria, batendo mais forte e mais rápido que seu primo normal.", emoji: "😠", wikiUrl: wiki("Raged Barbarian"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/2/27/Raged_Barbarian_info.png/revision/latest?cb=20170927155033" },
-  { id: "sneaky-archer", name: "Sneaky Archer", category: "builder-base", rarity: "common", description: "An archer cloaked in stealth, perfect for picking off isolated defenses.", descriptionPt: "Uma arqueira camuflada, perfeita pra eliminar defesas isoladas.", emoji: "🥷", wikiUrl: wiki("Sneaky Archer"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/c/ca/Avatar_Sneaky_Archers.png/revision/latest?cb=20220811090948" },
-  { id: "boxer-giant", name: "Boxer Giant", category: "builder-base", rarity: "common", description: "A giant with boxing gloves who punches through walls with ease.", descriptionPt: "Um gigante com luvas de boxe que soca muralhas com facilidade.", emoji: "🥊", wikiUrl: wiki("Boxer Giant"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/1/17/Boxer_Giant_info.png/revision/latest?cb=20170613191751" },
-  { id: "beta-minion", name: "Beta Minion", category: "builder-base", rarity: "common", description: "An evolved minion that fires a powerful long-range first shot.", descriptionPt: "Um minion evoluído que dispara um primeiro tiro poderoso de longo alcance.", emoji: "🦇", wikiUrl: wiki("Beta Minion"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/6/63/Beta_Minion_info.png/revision/latest?cb=20170927155210" },
-  { id: "bomber", name: "Bomber", category: "builder-base", rarity: "common", description: "A skeleton who tosses bombs at ground targets, dealing splash damage.", descriptionPt: "Um esqueleto que arremessa bombas em alvos terrestres, causando dano em área.", emoji: "💥", wikiUrl: wiki("Bomber"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/f/fc/Avatar_Bomber.png/revision/latest?cb=20170525070201" },
-  { id: "baby-dragon-bb", name: "Baby Dragon", category: "builder-base", rarity: "rare", description: "A pint-sized dragon exclusive to the Builder Base, whose fire breath grows fiercer the longer it survives in battle.", descriptionPt: "Um dragãozinho exclusivo da Base do Construtor, cujo sopro de fogo fica mais forte quanto mais tempo sobrevive na batalha.", emoji: "🐲", wikiUrl: wiki("Baby Dragon/Builder Base"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/4/44/Baby_Dragon_info.png/revision/latest?cb=20260405214825" },
-  { id: "cannon-cart", name: "Cannon Cart", category: "builder-base", rarity: "rare", description: "A mobile cannon that rolls into position and unleashes firepower.", descriptionPt: "Um canhão móvel que se posiciona e libera fogo pesado.", emoji: "🔫", wikiUrl: wiki("Cannon Cart"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/4/4c/Cannon_Cart_info.png/revision/latest?cb=20230518100227" },
-  { id: "night-witch", name: "Night Witch", category: "builder-base", rarity: "epic", description: "A witch who summons endless bats to swarm her enemies, growing more dangerous the longer she fights.", descriptionPt: "Uma bruxa que invoca morcegos sem parar pra cercar os inimigos, ficando mais perigosa quanto mais tempo luta.", emoji: "🦇", wikiUrl: wiki("Night Witch"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/1/10/Night_Witch_info.png/revision/latest?cb=20170927155716" },
-  { id: "drop-ship", name: "Drop Ship", category: "builder-base", rarity: "rare", description: "A flying vessel that drops skeletons onto defenses below.", descriptionPt: "Uma nave voadora que solta esqueletos sobre as defesas lá embaixo.", emoji: "🛩️", wikiUrl: wiki("Drop Ship"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/1/17/Drop_Ship_info.png/revision/latest?cb=20260122220415" },
-  { id: "power-pekka", name: "Power P.E.K.K.A", category: "builder-base", rarity: "legendary", description: "An upgraded P.E.K.K.A with electrified armor and overwhelming power.", descriptionPt: "Uma P.E.K.K.A aprimorada, com armadura eletrificada e poder avassalador.", emoji: "⚙️", wikiUrl: wiki("Power P.E.K.K.A"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/3/3b/Avatar_Power_P.E.K.K.A.png/revision/latest?cb=20200913200749" },
-  { id: "hog-glider", name: "Hog Glider", category: "builder-base", rarity: "epic", description: "A hog rider that crashes in from the sky, stunning defenses on impact.", descriptionPt: "Um cavaleiro de javali que cai do céu, atordoando defesas no impacto.", emoji: "🪂", wikiUrl: wiki("Hog Glider"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/2/2d/Hog_Glider_info.png/revision/latest?cb=20190615155934" },
+  // --- PETS (12) ---
+  { id: "lassi", name: "L.A.S.S.I", category: "pet", description: "A loyal hound that chases enemies with unrelenting fury, as long as they don't fly.", descriptionPt: "Cadela leal que persegue os inimigos com fúria, desde que eles não voem.", wikiUrl: wiki("L.A.S.S.I"), imageUrl: icon("6/62/Avatar_L.A.S.S.I.png") },
+  { id: "electro-owl", name: "Electro Owl", category: "pet", description: "Zaps enemy defenses from a great distance, but needs good protection.", descriptionPt: "Eletrocuta as defesas inimigas de longe, mas precisa de boa proteção.", wikiUrl: wiki("Electro Owl"), imageUrl: icon("6/6e/Avatar_Electro_Owl.png") },
+  { id: "mighty-yak", name: "Mighty Yak", category: "pet", description: "Knocks down Walls and flies into a rage if its companion is knocked out.", descriptionPt: "Derruba Muros e fica furioso se o companheiro for nocauteado.", wikiUrl: wiki("Mighty Yak"), imageUrl: icon("0/03/Avatar_Mighty_Yak.png") },
+  { id: "unicorn", name: "Unicorn", category: "pet", description: "Heals its Hero as well as any Healer.", descriptionPt: "Cura seu Herói tão bem quanto uma Curadora.", wikiUrl: wiki("Unicorn"), imageUrl: icon("a/ac/Avatar_Unicorn.png") },
+  { id: "frosty", name: "Frosty", category: "pet", description: "Spawns Frostmites that slow down the targets they hit.", descriptionPt: "Gera criaturinhas de gelo que deixam mais lentos os alvos atingidos.", wikiUrl: wiki("Frosty"), imageUrl: icon("e/e6/Avatar_Frosty.png") },
+  { id: "diggy", name: "Diggy", category: "pet", description: "Burrows under Walls and stuns defenses when he surfaces.", descriptionPt: "Cava por baixo dos Muros e atordoa as defesas ao sair da terra.", wikiUrl: wiki("Diggy"), imageUrl: icon("6/6b/Avatar_Diggy.png") },
+  { id: "poison-lizard", name: "Poison Lizard", category: "pet", description: "Very fast, and spits slowing toxins at its foes.", descriptionPt: "Muito rápido, cospe toxinas que deixam os inimigos lentos.", wikiUrl: wiki("Poison Lizard"), imageUrl: icon("a/aa/Avatar_Poison_Lizard.png") },
+  { id: "phoenix", name: "Phoenix", category: "pet", description: "Starts as an egg and hatches when its Hero goes down, granting brief invulnerability.", descriptionPt: "Começa como ovo e choca quando o Herói cai, dando a ele uma breve invulnerabilidade.", wikiUrl: wiki("Phoenix"), imageUrl: icon("4/4f/Avatar_Phoenix.png") },
+  { id: "spirit-fox", name: "Spirit Fox", category: "pet", description: "Fights alongside its Hero and helps with a little invisibility.", descriptionPt: "Luta ao lado do Herói e ajuda com um pouco de invisibilidade.", wikiUrl: wiki("Spirit Fox"), imageUrl: icon("5/52/Avatar_Spirit_Fox.png") },
+  { id: "angry-jelly", name: "Angry Jelly", category: "pet", description: "Convinces its Hero to attack defenses, then splits off to fight on its own.", descriptionPt: "Convence o Herói a atacar defesas e depois se separa para lutar por conta própria.", wikiUrl: wiki("Angry Jelly"), imageUrl: icon("3/3a/Avatar_Angry_Jelly.png") },
+  { id: "sneezy", name: "Sneezy", category: "pet", description: "Sneezes tanky Boogers at buildings and goes on the attack when her Hero falls.", descriptionPt: "Espirra Melecas resistentes nas construções e parte para o ataque quando o Herói cai.", wikiUrl: wiki("Sneezy"), imageUrl: icon("9/96/Avatar_Sneezy.png") },
+  { id: "greedy-raven", name: "Greedy Raven", category: "pet", description: "A masked bandit that deals extra damage to resource buildings.", descriptionPt: "Bandido mascarado que causa dano extra em construções de recursos.", wikiUrl: wiki("Greedy Raven"), imageUrl: icon("5/56/Avatar_Greedy_Raven.png") },
 
-  // --- SUPER TROOP CARDS (17) ---
-  { id: "super-barbarian", name: "Super Barbarian", category: "super-troop", rarity: "rare", description: "A barbarian on steroids, with more HP, more damage, and more rage.", descriptionPt: "Um bárbaro turbinado, com mais vida, mais dano e mais fúria.", emoji: "💪", wikiUrl: wiki("Super Barbarian"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/8/81/Avatar_Super_Barbarian.png/revision/latest?cb=20200913075458" },
-  { id: "super-archer", name: "Super Archer", category: "super-troop", rarity: "rare", description: "An archer whose arrows pierce through multiple targets in a line.", descriptionPt: "Uma arqueira cujas flechas atravessam vários alvos em linha.", emoji: "🏹", wikiUrl: wiki("Super Archer"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/3/3a/Avatar_Super_Archer.png/revision/latest?cb=20200913075643" },
-  { id: "super-giant", name: "Super Giant", category: "super-troop", rarity: "rare", description: "A giant who drops a bomb on death, dealing damage to all nearby enemies.", descriptionPt: "Um gigante que solta uma bomba ao morrer, causando dano em todos os inimigos próximos.", emoji: "💥", wikiUrl: wiki("Super Giant"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/6/6b/Avatar_Super_Giant.png/revision/latest?cb=20200913075731" },
-  { id: "super-goblin", name: "Sneaky Goblin", category: "super-troop", rarity: "rare", description: "A goblin cloaked in a stealth suit, invisible until he strikes.", descriptionPt: "Um goblin com traje furtivo, invisível até o momento do ataque.", emoji: "🥷", wikiUrl: wiki("Sneaky Goblin"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/6/6e/Avatar_Sneaky_Goblin.png/revision/latest?cb=20200913075807" },
-  { id: "super-wall-breaker", name: "Super Wall Breaker", category: "super-troop", rarity: "rare", description: "A wall breaker carrying twice the explosives, guaranteed to break through.", descriptionPt: "Um quebra-muralhas carregando o dobro de explosivos, garantia de arrombar qualquer coisa.", emoji: "🧨", wikiUrl: wiki("Super Wall Breaker"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/c/ca/Avatar_Super_Wall_Breaker.png/revision/latest?cb=20210101081415" },
-  { id: "rocket-balloon", name: "Rocket Balloon", category: "super-troop", rarity: "epic", description: "A balloon that fires rockets at defenses while floating toward its target.", descriptionPt: "Um balão que dispara foguetes contra defesas enquanto flutua até o alvo.", emoji: "🚀", wikiUrl: wiki("Rocket Balloon"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/e/ed/Avatar_Rocket_Balloon.png/revision/latest?cb=20210618061142" },
-  { id: "super-wizard", name: "Super Wizard", category: "super-troop", rarity: "epic", description: "A wizard who fires fireballs at multiple targets simultaneously.", descriptionPt: "Um mago que dispara bolas de fogo em vários alvos ao mesmo tempo.", emoji: "🔥", wikiUrl: wiki("Super Wizard"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/f/f9/Avatar_Super_Wizard.png/revision/latest?cb=20201207184826" },
-  { id: "super-dragon", name: "Super Dragon", category: "super-troop", rarity: "epic", description: "A dragon whose fire breath is so intense it leaves a burning trail of destruction.", descriptionPt: "Um dragão cujo sopro de fogo é tão intenso que deixa um rastro de destruição em chamas.", emoji: "🔥", wikiUrl: wiki("Super Dragon"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/0/0f/Avatar_Super_Dragon.png/revision/latest?cb=20211209194802" },
-  { id: "inferno-dragon", name: "Inferno Dragon", category: "super-troop", rarity: "epic", description: "A supercharged Baby Dragon whose breath melts through a single target like an Inferno Tower.", descriptionPt: "Um Dragão Bebê turbinado, cujo sopro derrete um único alvo como uma Torre Inferno.", emoji: "🔥", wikiUrl: wiki("Inferno Dragon"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/0/0b/Avatar_Inferno_Dragon.png/revision/latest?cb=20200913075841" },
-  { id: "super-miner", name: "Super Miner", category: "super-troop", rarity: "epic", description: "A miner who digs underground and drops a bomb on his target before escaping.", descriptionPt: "Um minerador que cava até o alvo, solta uma bomba e escapa por baixo da terra.", emoji: "🕳️", wikiUrl: wiki("Super Miner"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/a/ad/Super_Miner_info.png/revision/latest?cb=20221212121841" },
-  { id: "super-yeti", name: "Super Yeti", category: "super-troop", rarity: "legendary", description: "A yeti of immense size that releases a horde of Yetimites when destroyed.", descriptionPt: "Um yeti de tamanho imenso que libera uma horda de Yetimites ao ser destruído.", emoji: "🦣", wikiUrl: wiki("Super Yeti"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/1/19/Super_Yeti_info.png/revision/latest?cb=20250326095436" },
-  { id: "super-minion", name: "Super Minion", category: "super-troop", rarity: "rare", description: "A minion whose first shot is a devastating long-range laser.", descriptionPt: "Um minion cujo primeiro tiro é um laser devastador de longo alcance.", emoji: "👾", wikiUrl: wiki("Super Minion"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/b/be/Avatar_Super_Minion.png/revision/latest?cb=20201013063740" },
-  { id: "super-hog-rider", name: "Super Hog Rider", category: "super-troop", rarity: "epic", description: "A hog rider who rides a giant hog, dealing massive damage to everything he hits.", descriptionPt: "Um cavaleiro que monta um javali gigante, causando dano massivo em tudo que acerta.", emoji: "🐗", wikiUrl: wiki("Super Hog Rider"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/c/c4/Avatar_Super_Hog_Rider.png/revision/latest?cb=20230613002801" },
-  { id: "super-valkyrie", name: "Super Valkyrie", category: "super-troop", rarity: "epic", description: "A valkyrie with even more rage, spinning her axe with terrifying force.", descriptionPt: "Uma valquíria ainda mais furiosa, girando seu machado com força aterrorizante.", emoji: "🌀", wikiUrl: wiki("Super Valkyrie"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/9/9e/Avatar_Super_Valkyrie.png/revision/latest?cb=20201012035954" },
-  { id: "super-witch", name: "Super Witch", category: "super-troop", rarity: "epic", description: "A witch who summons a massive skeleton army to overwhelm her enemies.", descriptionPt: "Uma bruxa que invoca um exército enorme de esqueletos pra dominar os inimigos.", emoji: "☠️", wikiUrl: wiki("Super Witch"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/1/18/Avatar_Super_Witch.png/revision/latest?cb=20200913075918" },
-  { id: "ice-hound", name: "Ice Hound", category: "super-troop", rarity: "epic", description: "A frosty hound that freezes everything around it when it falls.", descriptionPt: "Um cão de gelo que congela tudo ao redor quando cai em batalha.", emoji: "❄️", wikiUrl: wiki("Ice Hound"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/b/b0/Avatar_Ice_Hound.png/revision/latest?cb=20201207184828" },
-  { id: "super-bowler", name: "Super Bowler", category: "super-troop", rarity: "epic", description: "A bowler whose boulders bounce even further, crushing everything in their path.", descriptionPt: "Um lançador cujos pedregulhos quicam ainda mais longe, esmagando tudo pelo caminho.", emoji: "🏐", wikiUrl: wiki("Super Bowler"), imageUrl: "https://static.wikia.nocookie.net/clashofclans/images/3/39/Avatar_Super_Bowler.png/revision/latest?cb=20211005090727" },
+  // --- HEROES (6) ---
+  { id: "barbarian-king", name: "Barbarian King", category: "hero", description: "Soaks up huge amounts of damage and smashes anything in his path.", descriptionPt: "Aguenta muito dano e esmaga tudo o que encontra pelo caminho.", wikiUrl: wiki("Barbarian King"), imageUrl: icon("2/26/Avatar_Hero_Barbarian_King.png") },
+  { id: "archer-queen", name: "Archer Queen", category: "hero", description: "A graceful huntress who snipes targets from afar with her powerful X-Bow.", descriptionPt: "Caçadora elegante que acerta alvos de longe com sua poderosa besta.", wikiUrl: wiki("Archer Queen"), imageUrl: icon("b/b6/Avatar_Hero_Archer_Queen.png") },
+  { id: "minion-prince", name: "Minion Prince", category: "hero", description: "The self-proclaimed Prince of Darkness attacks from the skies with dark magic.", descriptionPt: "O autoproclamado Príncipe das Trevas ataca do céu com magia sombria.", wikiUrl: wiki("Minion Prince"), imageUrl: icon("1/17/Avatar_Hero_Minion_Prince.png") },
+  { id: "grand-warden", name: "Grand Warden", category: "hero", description: "A master of magic who supports troops and can walk or fly over Walls.", descriptionPt: "Mestre da magia que apoia as tropas e anda ou voa por cima dos Muros.", wikiUrl: wiki("Grand Warden"), imageUrl: icon("1/1d/Avatar_Hero_Grand_Warden.png") },
+  { id: "royal-champion", name: "Royal Champion", category: "hero", description: "Jumps over Walls to stab defenses up close and personal.", descriptionPt: "Pula os Muros para atacar as defesas de perto com sua lança.", wikiUrl: wiki("Royal Champion"), imageUrl: icon("8/8e/Avatar_Hero_Royal_Champion.png") },
+  { id: "dragon-duke", name: "Dragon Duke", category: "hero", description: "A tanky flying Hero who gets mightier when separated from friendly flying units.", descriptionPt: "Herói voador resistente que fica mais forte longe das unidades voadoras aliadas.", wikiUrl: wiki("Dragon Duke"), imageUrl: icon("d/d6/Avatar_Hero_Dragon_Duke.png") },
 ];
 
 export const REWARDS = [
   { count: 10, name: "Card Collector Decoration", namePt: "Decoração Colecionador de Cartas", emoji: "📖" },
-  { count: 20, name: "5,000 Shiny Ore", namePt: "5.000 Minério Brilhante", emoji: "✨" },
-  { count: 30, name: "500 Glowy Ore", namePt: "500 Minério Reluzente", emoji: "🌟" },
+  { count: 20, name: "7,000 Shiny Ore", namePt: "7.000 Minério Brilhante", emoji: "✨" },
+  { count: 30, name: "600 Glowy Ore", namePt: "600 Minério Reluzente", emoji: "🌟" },
   { count: 40, name: "50 Starry Ore", namePt: "50 Minério Estelar", emoji: "⭐" },
-  { count: 50, name: "2 Builder Potions", namePt: "2 Poções de Construtor", emoji: "🧪" },
-  { count: 60, name: "Manga Fury Prince Skin", namePt: "Visual Príncipe Fúria Mangá", emoji: "👑" },
+  { count: 50, name: "Book of Fighting", namePt: "Livro da Luta", emoji: "📕" },
+  { count: 61, name: "Collector Case Super Decoration", namePt: "Superdecoração Vitrine de Colecionador", emoji: "🏆" },
 ];
 
 export const SET_REWARDS: Record<CardCategory, { name: string; namePt: string; emoji: string }> = {
-  elixir: { name: "Rune of Elixir", namePt: "Runa de Elixir", emoji: "💧" },
-  "dark-elixir": { name: "Rune of Dark Elixir", namePt: "Runa de Elixir Negro", emoji: "🌑" },
-  "builder-base": { name: "Rune of Gold", namePt: "Runa de Ouro", emoji: "🪙" },
-  "super-troop": { name: "Legendary Chest", namePt: "Baú Lendário", emoji: "🧰" },
+  "common-equipment": { name: "5 Chests", namePt: "5 Baús", emoji: "🧰" },
+  "epic-equipment": { name: "Epic Chest", namePt: "Baú Épico", emoji: "🎁" },
+  pet: { name: "Rune of Elixir", namePt: "Runa de Elixir", emoji: "💧" },
+  hero: { name: "Rune of Dark Elixir", namePt: "Runa de Elixir Negro", emoji: "🌑" },
 };
 
-// Official gem price to complete a clan trade for a missing card, per card category.
-// Source: Clash of Clans Fandom wiki, "Clash of Cards" article, "Clan Chat Trades" section.
-export const GEM_COST_PER_CARD: Record<CardCategory, number> = {
-  elixir: 50,
-  "dark-elixir": 70,
-  "builder-base": 90,
-  "super-troop": 110,
-};
+// Supercell has not published Season 2 values yet. While null, the matching panel stays hidden.
+// Season 1 used 50/70/90/110 gems per category and 2 duplicates per pack (3 for the rarest category).
+export const GEM_COST_PER_CARD: Record<CardCategory, number> | null = null;
+export const TRADER_DUPLICATES_PER_PACK: Record<CardCategory, number> | null = null;
