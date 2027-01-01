@@ -9,8 +9,8 @@ Helps Clash of Clans players answer: which cards do I still need, how close am I
 ## Key facts
 
 - 61 cards total: 24 Common Equipment, 19 Epic Equipment, 12 Pets, 6 Heroes. The legendary Blizzard Axe is not part of the set.
-- Milestone rewards: 10 cards (Card Collector decoration, or a Clan Castle Cake for players who own it), 20 (7,000 Shiny Ore), 30 (600 Glowy Ore), 40 (50 Starry Ore), 50 (Book of Fighting), 61 (Collector Case super decoration).
-- Set rewards: Common Equipment (5 chests), Epic Equipment (Epic Chest), Pets (Rune of Elixir), Heroes (Rune of Dark Elixir).
+- Milestone rewards: 10 cards (Card Collector decoration, or a Clan Castle Cake for players who own it), 20 (5 chests), 30 (7,000 Shiny Ore), 40 (600 Glowy Ore), 50 (50 Starry Ore), 61 (Collector Case super decoration).
+- Set rewards: Common Equipment (Book of Fighting), Epic Equipment (Epic Chest), Pets (Rune of Elixir), Heroes (Rune of Dark Elixir).
 - From January 8, 2027, missing cards can be bought directly with gems in the game. Rewards must be claimed by February 2, 2027, 08:00 UTC.
 - Multi-account tracking: up to 10 accounts as tabs in one browser, one markable as "main." Export/import moves accounts between browsers or devices as JSON (localStorage is per-origin, so it never syncs on its own).
 - Trade Suggestions compares every pair of accounts and lists free swaps, where each account holds a duplicate the other one needs in the same card category.
